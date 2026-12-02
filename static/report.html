@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>"><link rel="stylesheet" href="/css/style.css"><title>Report an item - FoundIt</title></head><body>
+<main><div class="wrap"><div class="wiz">
+  <div id="formview">
+  <h1 id="h">Report an item</h1>
+  <div class="seg" id="kindseg"><button type="button" data-k="lost">😟 I lost it</button><button type="button" data-k="found">🙌 I found it</button></div>
+  <div class="progress" id="progress"><i></i><i></i><i></i><i></i></div>
+  <form id="f" class="card" autocomplete="off" novalidate>
+    <div class="honey"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <section data-step="1">
+      <h2>1 · What is it?</h2>
+      <label>Short title</label><input name="title" maxlength="80" placeholder="e.g. Black Samsung phone with clear case">
+      <div class="two"><div><label>Category</label><select name="category"></select></div>
+        <div><label>Main colour <span class="opt">(optional)</span></label><select name="color"></select></div></div>
+      <label>Brand <span class="opt">(optional)</span></label><input name="brand" maxlength="40" placeholder="e.g. Samsung, Wildcraft, Milton">
+      <label>Description</label><textarea name="description" maxlength="1000" placeholder="Distinguishing marks, stickers, cracks, what was inside…"></textarea>
+      <p class="hint" id="foundhint">Tip for finders: keep one detail secret (e.g. the lock-screen photo) - you will use it to verify the owner in step 4.</p>
+    </section>
+    <section data-step="2" class="hidden">
+      <h2>2 · Add a photo</h2>
+      <p class="muted small">A clear photo is the strongest clue. We strip location data and resize it automatically.</p>
+      <div class="notice warn hidden" id="sensnote">🔒 <b>ID cards and documents:</b> photos are never collected, and details are hidden from public view. Matching uses your description only.</div>
+      <input type="file" name="image" id="file" accept="image/jpeg,image/png,image/webp">
+      <img id="prev" class="preview hidden" alt="preview">
+      <p class="hint" id="lostphoto">Don't have one? A photo of the same model (or an old picture of yours) works too. You can skip this step.</p>
+    </section>
+    <section data-step="3" class="hidden">
+      <h2>3 · Where and when?</h2>
+      <label>Place</label><select name="zone_id"></select>
+      <label>Date</label><input type="date" name="event_date">
+      <p class="hint" id="datehint"></p>
+    </section>
+    <section data-step="4" class="hidden">
+      <h2>4 · Contact &amp; privacy</h2>
+      <div id="foundfields" class="hidden">
+        <div class="notice info">🔐 <b>Verification:</b> only someone who knows the answer should get the item. The question is public; <b>the answer stays private</b> and only you can see it.</div>
+        <label>Verification question</label><input name="verification_question" maxlength="200" placeholder="e.g. What is on the phone's lock screen?">
+        <label>Correct answer</label><input name="verification_answer" maxlength="200" placeholder="e.g. a mountain lake">
+        <label>Hand-over contact</label><input name="reporter_contact" maxlength="120" placeholder="Phone/email, or 'Hostel A warden desk'">
+        <p class="hint">Shown <b>only</b> to an owner you approve.</p>
+      </div>
+      <div id="lostfields" class="hidden">
+        <label>Contact <span class="opt">(optional)</span></label><input name="reporter_contact" maxlength="120" placeholder="Phone/email - never shown publicly">
+      </div>
+      <label>Your name <span class="opt">(optional)</span></label><input name="reporter_name" maxlength="60">
+      <label style="font-weight:400;margin-top:18px"><input type="checkbox" id="consent"> I have read the <a href="/about.html#privacy" target="_blank">privacy notice</a> and agree that my report is stored for <span id="exp">90</span> days (or until I delete it).</label>
+    </section>
+    <div class="row mt"><button type="button" class="btn ghost" id="back">← Back</button><span class="grow"></span><button type="button" class="btn" id="next">Next →</button></div>
+  </form>
+  </div>
+  <div id="done" class="hidden"></div>
+</div></div></main>
+<script src="/js/api.js"></script><script src="/js/report.js"></script></body></html>

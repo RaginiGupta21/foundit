@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+foundit.db*
+uploads/*
+!uploads/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+backups/
+.env
+.ipynb_checkpoints/
+*.egg-info/

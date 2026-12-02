@@ -1,0 +1,5 @@
+item_id,object_id,kind,title,description,category,color,brand,zone_id,event_date,image_path
+1,R001,lost,Black Samsung phone,"Lost my phone, cracked corner, transparent case",Phone,black,Samsung,3,2026-09-14,images/lost_1.jpg
+1001,R001,found,Black mobile,Found a black phone near the library steps,Phone,black,,3,2026-09-14,images/found_1001.jpg
+2,,lost,Blue water bottle,Milton bottle with stickers,Bottle,blue,Milton,9,2026-09-15,
+1002,,found,Grey backpack,Found on a canteen bench,Bag,grey,,9,2026-09-15,images/found_1002.jpg

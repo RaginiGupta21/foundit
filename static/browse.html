@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>"><link rel="stylesheet" href="/css/style.css"><title>Browse - FoundIt</title></head><body>
+<main><div class="wrap">
+  <h1>Browse reports</h1>
+  <div class="card mb"><form id="f" class="filters">
+    <div><label>Search</label><input name="q" placeholder="e.g. black wallet, Nike…"></div>
+    <div><label>Type</label><select name="kind"><option value="">Lost &amp; found</option><option value="lost">Lost</option><option value="found">Found</option></select></div>
+    <div><label>Category</label><select name="category"></select></div>
+    <div><label>Place</label><select name="zone_id"></select></div>
+    <div><label>Status</label><select name="status"><option value="active">Active</option><option value="returned">Returned</option><option value="all">Everything</option></select></div>
+    <div><label>From date</label><input type="date" name="date_from"></div>
+    <div><label>To date</label><input type="date" name="date_to"></div>
+    <div><button type="button" class="btn ghost" id="resetbtn">Reset filters</button></div>
+  </form></div>
+  <p class="muted small" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="pager"><button class="btn ghost small" id="prev">← Previous</button><span class="muted small" id="pg"></span><button class="btn ghost small" id="nextp">Next →</button></div>
+</div></main>
+<script src="/js/api.js"></script><script src="/js/browse.js"></script></body></html>

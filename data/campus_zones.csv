@@ -1,0 +1,21 @@
+id,name,area_type,x,y
+1,Main Gate,entrance,0,0
+2,Admin Block,academic,120,60
+3,Central Library,library,200,140
+4,Computer Lab,academic,260,90
+5,Department Block A,academic,300,200
+6,Department Block B,academic,380,160
+7,Seminar Hall,academic,180,260
+8,Auditorium,event,90,230
+9,Central Canteen,canteen,240,300
+10,Cafeteria (Food Court),canteen,320,310
+11,Boys Hostel A,hostel,480,380
+12,Boys Hostel B,hostel,540,330
+13,Girls Hostel,hostel,420,470
+14,Sports Ground,sports,600,180
+15,Gymnasium,sports,560,240
+16,Parking Area,parking,60,170
+17,Bus Stop,transport,-40,40
+18,Garden / Lawn,outdoor,150,190
+19,Medical Centre,services,340,420
+20,Stationery Shop,shop,210,60

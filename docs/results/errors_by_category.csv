@@ -1,0 +1,11 @@
+category,n,hit1,hit3,median_rank
+ID/Documents,9,0.444,0.667,2.0
+Earphones,15,0.6,0.733,1.0
+Keys,8,0.625,0.75,1.0
+Bag,10,0.7,1.0,1.0
+Books/Stationery,13,0.769,1.0,1.0
+Bottle,20,0.9,0.9,1.0
+Wallet,11,0.909,1.0,1.0
+Other,12,0.917,1.0,1.0
+Phone,13,0.923,1.0,1.0
+Clothing,9,1.0,1.0,1.0

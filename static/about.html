@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>"><link rel="stylesheet" href="/css/style.css"><title>How it works - FoundIt</title></head><body>
+<main><div class="wrap" style="max-width:860px">
+  <h1>How FoundIt matches items</h1>
+  <p>Every new report is compared with the open reports of the opposite kind. Five independent signals are scored between 0 and 1 and combined with a weighted average. The weights are shown below, and every match card breaks its score down so you can see <i>why</i> it ranked where it did.</p>
+  <div class="card mb"><h3>Signals and weights</h3><div id="weights"></div>
+    <ul class="small muted">
+      <li><b>Description</b> - TF-IDF over words and character n-grams (tolerates typos), with a synonym map (earbuds = earphones) and cosine similarity.</li>
+      <li><b>Photo</b> - colour histogram, texture (LBP), shape (gradient histograms + silhouette) and a perceptual hash, computed on the object with the background removed.</li>
+      <li><b>Category</b> - same = 1, related (phone/earphones) = 0.5, different = 0.</li>
+      <li><b>Place</b> - decays with campus distance between the two locations.</li>
+      <li><b>Date</b> - an item cannot be found before it was lost; the score decays with the gap in days.</li>
+      <li>If a report has no photo, the photo weight is dropped and the others are rescaled.</li></ul></div>
+  <div class="notice info">Scores are <b>similarity scores, not probabilities</b>. FoundIt shows a ranked shortlist; a human always makes the final decision through the verification step.</div>
+  <h2 class="mt" id="privacy">Privacy &amp; safety</h2>
+  <div class="card">
+    <ul>
+      <li><b>No accounts.</b> You get a private manage key to edit, close or delete your report.</li>
+      <li><b>Contact details are private.</b> A finder's contact is revealed only to an owner the finder approved.</li>
+      <li><b>Verification.</b> The finder keeps a secret detail; the claimant must answer; the finder decides.</li>
+      <li><b>Photos</b> are re-encoded and stripped of EXIF/GPS data. Photos of ID cards and documents are never stored, and their details are hidden publicly.</li>
+      <li><b>Retention.</b> Reports expire automatically after <span id="exp">90</span> days; you can delete yours any time.</li>
+      <li><b>Admins</b> cannot see contact details or secret answers. Research exports are anonymised.</li>
+      <li><b>Fairness.</b> The matcher never uses personal attributes - only item descriptions, photos, places and dates.</li>
+      <li><b>Safe hand-over:</b> meet in a public place or use the security desk. Never share OTPs, bank details or ID numbers.</li></ul></div>
+  <h2 class="mt">Known limitations</h2>
+  <ul class="muted"><li>Look-alike items (two black phones) are hard; the verification step exists for that reason.</li>
+    <li>A match needs both reports to exist. Most lost items are never reported found.</li>
+    <li>Mixed-language descriptions are only partly understood.</li></ul>
+  <h2 class="mt">Give feedback</h2>
+  <div class="card" id="fb"><p class="muted small">Helps us improve the pilot. Anonymous.</p>
+    <div class="stars" id="stars"><button data-v="1">★</button><button data-v="2">★</button><button data-v="3">★</button><button data-v="4">★</button><button data-v="5">★</button></div>
+    <label>Comments <span class="opt">(optional)</span></label><textarea id="comment" maxlength="500"></textarea>
+    <div class="row mt"><button class="btn" id="send">Send feedback</button></div></div>
+</div></main>
+<script src="/js/api.js"></script><script src="/js/about.js"></script></body></html>

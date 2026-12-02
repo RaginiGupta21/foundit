@@ -1,0 +1,13 @@
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+foundit.db*
+uploads
+artifacts
+backups
+tests
+notebooks
+docs
+.git
+.env

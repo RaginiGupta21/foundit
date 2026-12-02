@@ -1,0 +1,38 @@
+{
+  "label": "Synthetic benchmark (generated)",
+  "n_lost": 150,
+  "n_found": 228,
+  "n_true_pairs": 120,
+  "tuned_weights": {
+    "text": 0.25,
+    "image": 0.1,
+    "category": 0.2,
+    "location": 0.3,
+    "date": 0.15
+  },
+  "cv_weight_mean": {
+    "text": 0.26,
+    "image": 0.12000000000000002,
+    "category": 0.21000000000000002,
+    "location": 0.2,
+    "date": 0.21000000000000002
+  },
+  "cv_weight_std": {
+    "text": 0.04183300132670377,
+    "image": 0.09082951062292476,
+    "category": 0.06519202405202648,
+    "location": 0.06123724356957945,
+    "date": 0.022360679774997894
+  },
+  "default_weights": {
+    "text": 0.35,
+    "image": 0.25,
+    "category": 0.15,
+    "location": 0.15,
+    "date": 0.1
+  },
+  "suggested_image_calibration": [
+    0.22722798170528852,
+    0.7242486278453962
+  ]
+}
