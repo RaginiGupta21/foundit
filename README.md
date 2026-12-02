@@ -1,6 +1,6 @@
-# 🔎 FoundIt — Smart Community Lost-and-Found Network
+# FoundIt — Smart Community Lost-and-Found Network
 
-> Turn scattered "lost / found" posts into a **ranked, explainable match list** — and test it in a real community.
+> Turn scattered "lost / found" posts into a **ranked, explainable match list** - and test it in a real community.
 
 FoundIt is a full-stack data-science project: an interactive web app where people report lost or found items (with photos, descriptions, places and dates), a **multimodal matcher** ranks likely matches with understandable scores, and a **privacy-first claim workflow** gets the item home. It ships with an evaluation framework (ablation, ranking metrics, cross-validated weight tuning), analytics dashboard, pilot plan and survey kit.
 
@@ -8,7 +8,7 @@ FoundIt is a full-stack data-science project: an interactive web app where peopl
 |---|---|
 | ![matches](docs/screenshots/item_matches.png) | ![dashboard](docs/screenshots/dashboard.png) |
 
-*(Screenshots show the built-in **demo data** — see "Demo mode" below.)*
+*(Screenshots show the built-in **demo data** - see "Demo mode" below.)*
 
 ## Features
 
