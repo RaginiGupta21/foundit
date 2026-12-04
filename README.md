@@ -1,20 +1,26 @@
-# FoundIt — Smart Community Lost-and-Found Network
+# 🔎 FoundIt — Smart Community Lost-and-Found Network
 
-> Turn scattered "lost / found" posts into a **ranked, explainable match list** - and test it in a real community.
+> Turn scattered "lost / found" posts into a **ranked, explainable match list** — and test it in a real community.
 
 FoundIt is a full-stack data-science project: an interactive web app where people report lost or found items (with photos, descriptions, places and dates), a **multimodal matcher** ranks likely matches with understandable scores, and a **privacy-first claim workflow** gets the item home. It ships with an evaluation framework (ablation, ranking metrics, cross-validated weight tuning), analytics dashboard, pilot plan and survey kit.
 
-| Smart matches with score breakdown | Analytics dashboard |
+| Home | Smart matches with score ring and reasons |
 |---|---|
-| ![matches](docs/screenshots/item_matches.png) | ![dashboard](docs/screenshots/dashboard.png) |
+| ![home](docs/screenshots/home.png) | ![matches](docs/screenshots/item_matches.png) |
 
-*(Screenshots show the built-in **demo data** - see "Demo mode" below.)*
+| Report wizard with live preview | Analytics dashboard (dark theme) | Mobile |
+|---|---|---|
+| ![report](docs/screenshots/report_step4.png) | ![dashboard](docs/screenshots/dashboard_dark.png) | ![mobile](docs/screenshots/mobile_home.png) |
+
+*(Screenshots show the built-in **demo data** — see "Demo mode" below.)*
 
 ## Features
 
 | Area | What you get |
 |---|---|
-| Reporting | 4-step lost/found wizard, photo upload (auto-resized in the browser, EXIF/GPS stripped on the server), categories, places, dates |
+| Design | Light and dark themes, responsive down to phones, vendored Inter font + Lucide icons (works offline), skeleton loading, empty states, reduced-motion support |
+| Accessibility | Keyboard navigable, skip link, ARIA labels, visible focus; **automated axe-core WCAG 2.x A/AA audit in light and dark themes on every main page** (part of the test suite) |
+| Reporting | 4-step lost/found wizard with live preview, drag-and-drop photo upload (auto-resized in the browser, EXIF/GPS stripped on the server), category tiles, colour swatches, places, dates |
 | **Smart matching** | Description (TF-IDF word + character n-grams, synonyms) · photo (colour, texture, shape, hash on the object only) · category · place · date → one weighted score with a **per-signal breakdown and plain-English reasons** |
 | Safe verification | Finder hides a secret detail; claimant answers; **finder decides**; contact revealed only after approval; status tracker |
 | Discovery | Searchable listing with filters (type, category, place, status, dates), pagination |
@@ -54,10 +60,10 @@ uvicorn app.main:app --reload
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest tests --ignore=tests/e2e -q      # 58 unit + API tests (~3 s)
-playwright install chromium && python -m pytest tests/e2e -q   # 9 browser end-to-end tests (~30 s)
+python -m pytest tests --ignore=tests/e2e -q      # 60 unit + API tests (~3 s)
+playwright install chromium && python -m pytest tests/e2e -q   # 14 browser end-to-end tests (~1 min)
 ```
-The browser suite drives the real UI through the whole journey (report → smart match → claim → verify → approve → returned) with two separate browser sessions, and checks for JavaScript errors, mobile overflow and privacy rules.
+The browser suite drives the real UI through the whole journey (report → smart match → claim → verify → approve → returned) with two separate browser sessions, and checks JavaScript errors, mobile layout (nothing may poke out of the viewport), theme switching, privacy rules and a WCAG accessibility audit (axe-core) in light and dark themes. Add `SCREENSHOT_DIR=docs/screenshots` to regenerate the screenshots above.
 
 ## Demo mode
 
@@ -107,7 +113,7 @@ foundit/
 │   ├── services/      item · match · claim · analytics · privacy       (business rules)
 │   └── matching/      text_sim · image_features · image_sim · context_sim · fusion
 │                      pipeline (shared scoring) · evaluation          (pure DS code, no web imports)
-├── static/            HTML + CSS + vanilla JS (Chart.js vendored — works offline)
+├── static/            HTML + CSS + vanilla JS; Chart.js, Inter font and Lucide icons vendored — works offline
 ├── data/              campus_zones.csv · synthetic_seed.py · ground_truth/
 ├── scripts/           evaluate · seed_demo_db · clear_demo · pilot_report · sus_score · backup_db
 ├── notebooks/         01 EDA · 02 text · 03 image · 04 fusion & evaluation · 05 pilot analysis
@@ -142,4 +148,4 @@ Pretrained CNN embedding as an extra image sub-score (justify with the ablation)
 
 Python · FastAPI · SQLAlchemy/SQLite · Pandas · NumPy · scikit-learn · Pillow · HTML/CSS/vanilla JS · Chart.js · pytest · Playwright. Everything is free and CPU-only.
 
-MIT licensed — see `LICENSE`. Chart.js is MIT (licence in `static/js/vendor/`).
+MIT licensed — see `LICENSE`. Third-party assets keep their own licences: Chart.js (MIT, `static/js/vendor/`), Inter font (SIL OFL, `static/fonts/`), Lucide icons (ISC, `static/js/LUCIDE_LICENSE.txt`), axe-core (MPL-2.0, `tests/e2e/vendor/`, tests only).

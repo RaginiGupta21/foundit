@@ -1,4 +1,4 @@
-F.nav("");
+F.nav("admin");
 let PW = sessionStorage.getItem("foundit.admin") || "";
 const H = () => ({"X-Admin-Password": PW});
 async function enter() {
@@ -12,8 +12,8 @@ async function enter() {
 }
 async function refresh() {
   const r = await F.api(`/api/admin/items?limit=200&flagged_only=${F.$("#flagged").checked}`, {headers: H()});
-  F.$("#tbl").innerHTML = `<tr><th>#</th><th>Type</th><th>Title</th><th>Category</th><th>Status</th><th>Place</th><th>Flags</th><th></th></tr>` +
-    r.items.map(i => `<tr><td>${i.id}</td><td>${F.kindBadge(i.kind)}</td><td>${F.esc(i.title)}${i.is_demo ? ' <span class="badge c-low">demo</span>' : ""}</td><td>${F.esc(i.category)}</td>
+  F.$("#tbl").innerHTML = `<thead><tr><th>#</th><th>Type</th><th>Title</th><th>Category</th><th>Status</th><th>Place</th><th>Flags</th><th><span class="sr-only">Actions</span></th></tr></thead>` +
+    r.items.map(i => `<tr><td>${i.id}</td><td>${F.kindBadge(i.kind)}</td><td>${F.esc(i.title)}${i.is_demo ? ' <span class="pill">demo</span>' : ""}</td><td>${F.esc(i.category)}</td>
       <td>${F.statusBadge(i.status)}</td><td>${F.esc(i.zone)}</td><td>${i.flags || ""}</td>
       <td><a href="/item.html?id=${i.id}">view</a> · <a href="#" data-close="${i.id}">${i.status === "closed" ? "reopen" : "close"}</a> · <a href="#" data-del="${i.id}">delete</a></td></tr>`).join("");
   const fl = await F.api("/api/admin/flags", {headers: H()});

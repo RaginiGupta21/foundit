@@ -1,17 +1,18 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>"><link rel="stylesheet" href="/css/style.css"><title>Admin - FoundIt</title></head><body>
-<main><div class="wrap">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="FoundIt ranks likely matches for lost and found items and explains every score. No accounts, privacy first."><meta name="theme-color" content="#4f46e5"><link rel="icon" href="/img/logo.svg" type="image/svg+xml"><link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/js/theme.js"></script><link rel="stylesheet" href="/css/style.css"><title>Admin - FoundIt</title><meta name="robots" content="noindex"></head><body>
+<main id="main"><div class="container">
   <h1>Admin console</h1>
-  <div id="login" class="card" style="max-width:420px"><label>Admin password</label><input type="password" id="pw" autocomplete="current-password"><div class="row mt"><button class="btn" id="go">Sign in</button></div></div>
+  <div id="login" class="card" style="max-width:440px"><h3><i data-i="lock-keyhole" data-s="19"></i> Sign in</h3>
+    <label for="pw">Admin password</label><input type="password" id="pw" autocomplete="current-password"><div class="row mt"><button class="btn" id="go" type="button">Sign in</button></div></div>
   <div id="panel" class="hidden">
-    <div class="notice warn hidden" id="defpw">⚠️ The admin password is still the default. Set <code>FOUNDIT_ADMIN_PASSWORD</code> before going live.</div>
+    <div class="notice warn hidden" id="defpw"><i data-i="triangle-alert" data-s="18"></i><span>The admin password is still the default. Set <code>FOUNDIT_ADMIN_PASSWORD</code> before going live.</span></div>
     <div class="card mb"><h3>Maintenance</h3>
-      <div class="row"><button class="btn ghost small" data-act="recompute">♻️ Recompute all matches</button><button class="btn ghost small" data-act="expire">⏳ Expire old reports</button>
-        <button class="btn ghost small" data-act="purge-demo">🧪 Delete demo data</button><button class="btn ghost small" data-act="purge-finished">🧹 Delete finished reports</button>
-        <button class="btn small" id="export">⬇️ Anonymised export (zip of CSVs)</button><button class="btn ghost small" id="logout">Sign out</button></div>
-      <p class="small muted">The admin view never shows contact details or secret answers. The export contains no names, contacts or free-text answers.</p></div>
-    <div class="card mb"><div class="row"><h3 class="grow" style="margin:0">Reports</h3><label style="margin:0;font-weight:400"><input type="checkbox" id="flagged"> flagged only</label></div>
-      <div style="overflow-x:auto"><table id="tbl"></table></div></div>
+      <div class="row"><button class="btn secondary sm" data-act="recompute" type="button"><i data-i="refresh-cw" data-s="15"></i> Recompute all matches</button><button class="btn secondary sm" data-act="expire" type="button"><i data-i="timer" data-s="15"></i> Expire old reports</button>
+        <button class="btn secondary sm" data-act="purge-demo" type="button"><i data-i="trash-2" data-s="15"></i> Delete demo data</button><button class="btn secondary sm" data-act="purge-finished" type="button"><i data-i="trash-2" data-s="15"></i> Delete finished reports</button>
+        <button class="btn sm" id="export" type="button"><i data-i="download" data-s="15"></i> Anonymised export (zip)</button><button class="btn ghost sm" id="logout" type="button"><i data-i="log-out" data-s="15"></i> Sign out</button></div>
+      <p class="small muted" style="margin:12px 0 0">The admin view never shows contact details or secret answers. The export contains no names, contacts or free-text answers.</p></div>
+    <div class="card mb"><div class="row"><h3 class="grow" style="margin:0">Reports</h3><label class="switch" for="flagged" style="margin:0"><input type="checkbox" id="flagged" role="switch"> Flagged only</label></div>
+      <div class="table-wrap mt"><table id="tbl"></table></div></div>
     <div class="card"><h3>Community flags</h3><div id="flags" class="small"></div></div>
   </div>
 </div></main>
-<script src="/js/api.js"></script><script src="/js/admin.js"></script></body></html>
+<script src="/js/icons.js"></script><script src="/js/api.js"></script><script src="/js/admin.js"></script></body></html>

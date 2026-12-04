@@ -1,13 +1,13 @@
 # 5-minute demo script (and interview talking points)
 
-**Setup:** `./run.sh` (demo data loaded). Open `http://127.0.0.1:8000`. Have `artifacts/demo_tokens.json` ready for the owner view.
+**Setup:** `./run.sh` (demo data loaded). Tip: show the dark theme with the moon icon, and resize the window to show the mobile layout. Open `http://127.0.0.1:8000`. Have `artifacts/demo_tokens.json` ready for the owner view.
 
 | Min | Show | Say |
 |---|---|---|
 | 0:00 | Home page | "People lose things on campus and finders can't find owners. FoundIt ranks likely matches and explains why." |
 | 0:30 | **I found something** wizard (don't submit all) | "A finder keeps one detail secret. Photos have GPS stripped; ID cards are never photographed." |
 | 1:15 | Item page of a lost item (use `item.html?id=…`) → **Smart matches** | "Each match has a score *and* a breakdown: description, photo, category, place, date. Reasons are in plain English. It is a similarity score, not a probability." |
-| 2:00 | Click 👍/👎 | "This feedback becomes real-world training/evaluation data in the pilot." |
+| 2:00 | Click the thumbs-up / thumbs-down buttons | "This feedback becomes real-world training/evaluation data in the pilot." |
 | 2:15 | **This is mine** → claim form | "Owner answers the finder's private question. Contact is hidden." |
 | 2:45 | Finder view (token from `demo_tokens.json` in My reports → add) → claims | "The finder sees both answers and decides. Only then is contact revealed." Approve → claimant page shows contact → "I got my item back". |
 | 3:30 | **Dashboard** | "Recovery rate, median time to return, and real-world Hit@3 from confirmed returns. (Demo data banner — pilot data will replace it.)" |

@@ -1,33 +1,36 @@
 F.nav("browse");
 const ID = Number(F.qs.get("id")); let IT, META;
-
 const STEPS = [["open", "Reported"], ["claim_pending", "Claim made"], ["matched", "Verified match"], ["returned", "Returned"]];
+const ACTIVE = ["open", "claim_pending"];
+
 function tracker(status) {
-  if (status === "closed" || status === "expired") return `<p>${F.statusBadge(status)} <span class="muted small">This report is no longer active.</span></p>`;
+  if (status === "closed" || status === "expired")
+    return `<div class="notice info">${F.icon("info", 18)}<span>${F.statusBadge(status)} This report is no longer active.</span></div>`;
   const idx = STEPS.findIndex(s => s[0] === status);
-  return `<div class="track">${STEPS.map((s, i) => `<div class="${i <= idx ? "done" : ""}">${s[1]}</div>`).join("")}</div>`;
+  return `<ol class="tracker" aria-label="Status">${STEPS.map((s, i) => `<li class="${i <= idx ? "done" : ""}"${i === idx ? ' aria-current="step"' : ""}>${s[1]}</li>`).join("")}</ol>`;
 }
 
 async function load() {
   try { IT = await F.api(`/api/items/${ID}`, {headers: F.authHeaders(ID)}); }
-  catch (e) { F.$("#view").innerHTML = `<div class="card center"><h2>Report not found</h2><p class="muted">${F.esc(e.message)}</p></div>`; return; }
+  catch (e) { F.$("#view").innerHTML = F.empty("circle-x", "Report not found", F.esc(e.message), `<a class="btn sm" href="/browse.html">Browse reports</a>`); return; }
   document.title = IT.title + " - FoundIt";
-  const row = (k, v) => v ? `<dt>${k}</dt><dd>${F.esc(v)}</dd>` : "";
+  F.$("#crumb").textContent = IT.title;
+  const row = (ic, k, v) => v ? `<dt>${F.icon(ic, 16)}${k}</dt><dd>${F.esc(v)}</dd>` : "";
   F.$("#view").innerHTML = `<div class="detail">
-    <div class="photo">${IT.image_url ? `<img alt="Photo of the item" src="${F.esc(IT.image_url)}">` : (F.EMOJI[IT.category] || "📦")}</div>
+    <div class="media">${IT.image_url ? `<img alt="Photo of ${F.esc(IT.title)}" src="${F.esc(IT.image_url)}">` : F.catTile(IT.category, 96)}</div>
     <div>
-      <div>${F.kindBadge(IT.kind)} ${F.statusBadge(IT.status)} ${IT.is_demo ? '<span class="badge c-low">demo data</span>' : ""}</div>
+      <div class="row" style="gap:8px">${F.kindBadge(IT.kind)}${F.statusBadge(IT.status)}${IT.is_demo ? '<span class="pill">demo data</span>' : ""}</div>
       <h1 class="mt">${F.esc(IT.title)}</h1>
-      <p>${F.esc(IT.description) || '<span class="muted">No description.</span>'}</p>
-      <dl class="facts">${row("Category", IT.category)}${row("Colour", IT.color)}${row("Brand", IT.brand)}
-        ${row(IT.kind === "lost" ? "Lost at" : "Found at", IT.zone_name)}${row("Date", F.fmtDate(IT.event_date))}
-        ${row("Reported", F.ago(IT.created_at))}${row("Expires", F.fmtDate(IT.expires_at))}</dl>
+      <p style="color:var(--text-2);font-size:1.04rem">${F.esc(IT.description) || '<span class="muted">No description provided.</span>'}</p>
+      <dl class="facts">${row("tag", "Category", IT.category)}${row("palette", "Colour", IT.color)}${row("tag", "Brand", IT.brand)}
+        ${row("map-pin", IT.kind === "lost" ? "Lost at" : "Found at", IT.zone_name)}${row("calendar", "Date", F.fmtDate(IT.event_date))}
+        ${row("clock", "Reported", F.ago(IT.created_at))}${row("timer", "Expires", F.fmtDate(IT.expires_at))}</dl>
       ${tracker(IT.status)}
-      ${IT.sensitive && !IT.is_owner ? '<div class="notice info">🔒 Details of ID cards and documents are hidden to protect the owner.</div>' : ""}
-      <p class="small muted"><a href="#" id="flag">Report this listing</a></p>
+      ${IT.sensitive && !IT.is_owner ? `<div class="notice info">${F.icon("lock", 18)}<span>Details of ID cards and documents are hidden to protect the owner.</span></div>` : ""}
+      <div class="row mt"><button class="btn secondary sm" id="share" type="button">${F.icon("share-2", 15)} Copy link</button><button class="btn ghost sm" id="flag" type="button">${F.icon("flag", 15)} Report this listing</button></div>
     </div></div>`;
-  F.$("#flag").addEventListener("click", async e => {
-    e.preventDefault();
+  F.$("#share").addEventListener("click", () => F.copyText(location.href));
+  F.$("#flag").addEventListener("click", async () => {
     const reason = prompt("What is wrong with this listing? (spam, inappropriate, sensitive information…)");
     if (reason && reason.trim().length >= 3) { try { await F.api(`/api/items/${ID}/flag`, {method: "POST", json: {reason}}); F.toast("Thanks - an admin will review it.", "ok"); } catch (er) { F.toast(er.message, "err"); } }
   });
@@ -38,42 +41,41 @@ async function load() {
 function renderOwner() {
   const box = F.$("#ownerbox");
   if (!IT.is_owner) { box.innerHTML = ""; return; }
-  const active = ["open", "claim_pending"].includes(IT.status);
-  box.innerHTML = `<div class="card mt"><h3>🔑 This is your report</h3>
-    <dl class="facts">${IT.reporter_contact ? `<dt>Your contact</dt><dd>${F.esc(IT.reporter_contact)} <span class="muted small">(private)</span></dd>` : ""}
-      ${IT.verification_answer ? `<dt>Secret answer</dt><dd>${F.esc(IT.verification_answer)} <span class="muted small">(only you see this)</span></dd>` : ""}</dl>
+  const active = ACTIVE.includes(IT.status);
+  box.innerHTML = `<div class="card mt"><h3>${F.icon("key-round", 19)} This is your report</h3>
+    <dl class="facts" style="border:0;padding:0;background:none;margin:10px 0">${IT.reporter_contact ? `<dt>${F.icon("phone", 16)}Your contact</dt><dd>${F.esc(IT.reporter_contact)} <span class="muted small">(private)</span></dd>` : ""}
+      ${IT.verification_answer ? `<dt>${F.icon("fingerprint", 16)}Secret answer</dt><dd>${F.esc(IT.verification_answer)} <span class="muted small">(only you see this)</span></dd>` : ""}</dl>
     <div class="row">
-      ${active ? `<button class="btn ghost small" id="edit">✏️ Edit</button><button class="btn ghost small" id="close">Close report</button>` : ""}
-      ${IT.status === "matched" ? `<button class="btn ok small" id="returned">✅ Mark as returned</button>` : ""}
-      <button class="btn danger small" id="del">🗑 Delete my report</button></div></div>`;
+      ${active ? `<button class="btn secondary sm" id="edit" type="button">${F.icon("pencil", 15)} Edit</button><button class="btn secondary sm" id="close" type="button">Close report</button>` : ""}
+      ${IT.status === "matched" ? `<button class="btn success sm" id="returned" type="button">${F.icon("circle-check", 15)} Mark as returned</button>` : ""}
+      <button class="btn danger sm" id="del" type="button">${F.icon("trash-2", 15)} Delete my report</button></div></div>`;
   const act = async (fn, msg) => { try { await fn(); F.toast(msg, "ok"); load(); } catch (e) { F.toast(e.message, "err"); } };
   const H = F.authHeaders(ID);
   F.$("#edit")?.addEventListener("click", openEdit);
   F.$("#close")?.addEventListener("click", () => confirm("Close this report? It will stop appearing in matches.") && act(() => F.api(`/api/items/${ID}/close`, {method: "POST", headers: H}), "Report closed"));
-  F.$("#returned")?.addEventListener("click", () => act(() => F.api(`/api/items/${ID}/returned`, {method: "POST", headers: H}), "Marked as returned 🎉"));
+  F.$("#returned")?.addEventListener("click", () => act(() => F.api(`/api/items/${ID}/returned`, {method: "POST", headers: H}), "Marked as returned"));
   F.$("#del").addEventListener("click", async () => {
     if (!confirm("Permanently delete this report and its photo? This cannot be undone.")) return;
     try { await F.api(`/api/items/${ID}`, {method: "DELETE", headers: H}); F.forgetItem(ID); location.href = "/my.html"; } catch (e) { F.toast(e.message, "err"); }
   });
 }
-
 async function openEdit() {
   META = META || await F.meta();
-  const dlg = F.$("#editdlg"), f = F.$("#editform");
-  f.innerHTML = `<h2>Edit report</h2>
-    <label>Title</label><input name="title" value="${F.esc(IT.title)}" maxlength="80">
-    <label>Description</label><textarea name="description" maxlength="1000">${F.esc(IT.description)}</textarea>
-    <div class="two"><div><label>Colour</label><input name="color" value="${F.esc(IT.color || "")}"></div><div><label>Brand</label><input name="brand" value="${F.esc(IT.brand || "")}"></div></div>
-    <div class="two"><div><label>Place</label><select name="zone_id"></select></div><div><label>Date</label><input type="date" name="event_date" value="${IT.event_date}" max="${new Date().toISOString().slice(0, 10)}"></div></div>
-    <label>Contact</label><input name="reporter_contact" value="${F.esc(IT.reporter_contact || "")}">
-    ${IT.kind === "found" ? `<label>Verification question</label><input name="verification_question" value="${F.esc(IT.verification_question || "")}">
-      <label>Correct answer</label><input name="verification_answer" value="${F.esc(IT.verification_answer || "")}">` : ""}
-    <div class="row mt"><span class="grow"></span><button type="button" class="btn ghost" id="cancel">Cancel</button><button type="button" class="btn" id="save">Save changes</button></div>`;
+  const dlg = F.$("#editdlg"), f = F.$("#editform"), max = new Date().toISOString().slice(0, 10);
+  f.innerHTML = `<h2 id="edit-h">Edit report</h2>
+    <label for="e_title">Title</label><input id="e_title" name="title" value="${F.esc(IT.title)}" maxlength="80">
+    <label for="e_desc">Description</label><textarea id="e_desc" name="description" maxlength="1000">${F.esc(IT.description)}</textarea>
+    <div class="two"><div><label for="e_color">Colour</label><input id="e_color" name="color" value="${F.esc(IT.color || "")}"></div><div><label for="e_brand">Brand</label><input id="e_brand" name="brand" value="${F.esc(IT.brand || "")}"></div></div>
+    <div class="two"><div><label for="e_zone">Place</label><select id="e_zone" name="zone_id"></select></div><div><label for="e_date">Date</label><input id="e_date" type="date" name="event_date" value="${IT.event_date}" max="${max}"></div></div>
+    <label for="e_contact">Contact</label><input id="e_contact" name="reporter_contact" value="${F.esc(IT.reporter_contact || "")}">
+    ${IT.kind === "found" ? `<label for="e_q">Verification question</label><input id="e_q" name="verification_question" value="${F.esc(IT.verification_question || "")}">
+      <label for="e_a">Correct answer</label><input id="e_a" name="verification_answer" value="${F.esc(IT.verification_answer || "")}">` : ""}
+    <div class="row mt-lg"><span class="grow"></span><button type="button" class="btn secondary" id="cancel">Cancel</button><button type="button" class="btn" id="save">Save changes</button></div>`;
   F.fillSelect(f.elements.zone_id, META.zones.map(z => ({value: z.id, label: z.name})), {selected: IT.zone_id});
   F.$("#cancel").addEventListener("click", () => dlg.close());
   F.$("#save").addEventListener("click", async () => {
     const body = {}; for (const el of f.elements) if (el.name && el.value !== "") body[el.name] = el.name === "zone_id" ? Number(el.value) : el.value;
-    try { await F.api(`/api/items/${ID}`, {method: "PATCH", json: body, headers: F.authHeaders(ID)}); dlg.close(); F.toast("Saved - matches are being refreshed", "ok"); setTimeout(load, 600); }
+    try { await F.api(`/api/items/${ID}`, {method: "PATCH", json: body, headers: F.authHeaders(ID)}); dlg.close(); F.toast("Saved. Matches are being refreshed.", "ok"); setTimeout(load, 600); }
     catch (e) { F.toast(e.message, "err"); }
   });
   dlg.showModal();
@@ -85,13 +87,15 @@ async function renderClaimsForFinder() {
   if (!(IT.is_owner && IT.kind === "found")) return;
   let claims = [];
   try { claims = await F.api(`/api/items/${ID}/claims`, {headers: F.authHeaders(ID)}); } catch { return; }
-  if (!claims.length) { box.innerHTML = `<div class="card mt"><h3>🙋 Claims</h3><p class="muted small">No one has claimed this item yet.</p></div>`; return; }
-  box.innerHTML = `<div class="card mt"><h3>🙋 Claims to review</h3><div class="notice info small">Compare the claimant's answer with your secret answer. The similarity score is only a hint - <b>you decide</b>.</div>` +
+  if (!claims.length) { box.innerHTML = `<div class="card mt"><h3>${F.icon("inbox", 19)} Claims</h3><p class="muted small" style="margin:0">No one has claimed this item yet. You will see claims here.</p></div>`; return; }
+  const cls = {approved: "s-returned", rejected: "s-closed", pending: "s-claim_pending"};
+  box.innerHTML = `<div class="card mt"><h3>${F.icon("inbox", 19)} Claims to review</h3>
+    <div class="notice info">${F.icon("info", 18)}<span>Compare the claimant's answer with your secret answer. The similarity is only a hint: <strong>you decide</strong>.</span></div>` +
     claims.map(c => `<div class="claimrow" data-id="${c.id}">
-      <div class="row"><b>${F.esc(c.claimant_name || "Claimant")}</b><span class="badge ${c.status === "approved" ? "s-returned" : c.status === "rejected" ? "s-closed" : "s-claim_pending"}">${c.status}</span><span class="muted small">${F.ago(c.created_at)}</span></div>
-      <p class="small" style="margin:6px 0">Their answer: <b>${F.esc(c.claimant_answer)}</b><br>Your answer: <b>${F.esc(IT.verification_answer || "")}</b> · text similarity <b>${F.pct(c.answer_similarity)}</b></p>
-      <p class="small muted" style="margin:0 0 8px">Contact (revealed to you for hand-over): ${F.esc(c.claimant_contact)}</p>
-      ${c.status === "pending" ? `<div class="row"><button class="btn ok small" data-d="approve">✓ Approve - reveal my contact</button><button class="btn danger small" data-d="reject">✗ Reject</button></div>` : ""}</div>`).join("") + `</div>`;
+      <div class="row" style="gap:10px"><strong>${F.esc(c.claimant_name || "Claimant")}</strong><span class="badge ${cls[c.status]}">${c.status}</span><span class="muted small">${F.ago(c.created_at)}</span><span class="grow"></span><span class="pill">${F.icon("sparkles", 14)} answer similarity ${F.pct(c.answer_similarity)}</span></div>
+      <div class="answers"><div><small>Their answer</small><strong>${F.esc(c.claimant_answer)}</strong></div><div><small>Your answer</small><strong>${F.esc(IT.verification_answer || "")}</strong></div></div>
+      <p class="small muted" style="margin:0 0 10px">${F.icon("phone", 14)} Their contact (shown to you for hand-over): ${F.esc(c.claimant_contact)}</p>
+      ${c.status === "pending" ? `<div class="row"><button class="btn success sm" data-d="approve" type="button">${F.icon("check", 15)} Approve and reveal my contact</button><button class="btn danger sm" data-d="reject" type="button">${F.icon("x", 15)} Reject</button></div>` : ""}</div>`).join("") + `</div>`;
   F.$$("[data-d]", box).forEach(b => b.addEventListener("click", async () => {
     const id = b.closest(".claimrow").dataset.id;
     if (b.dataset.d === "approve" && !confirm("Approve this claim? Your hand-over contact will be shown to the claimant.")) return;
@@ -103,24 +107,22 @@ async function renderClaimsForFinder() {
 // ---------------------------------------------------------------- claimant: claim form
 function renderClaimForm() {
   const box = F.$("#claimform"); box.innerHTML = "";
-  if (IT.kind === "lost" && !IT.is_owner && ["open", "claim_pending"].includes(IT.status)) {
-    box.innerHTML = `<div class="card mt"><h3>Think you found this?</h3><p class="muted">Post a found report - FoundIt will connect you with the owner.</p><a class="btn" href="/report.html?kind=found">🙌 I found it</a></div>`; return;
+  if (IT.kind === "lost" && !IT.is_owner && ACTIVE.includes(IT.status)) {
+    box.innerHTML = `<div class="card mt row" style="justify-content:space-between"><div><h3 style="margin:0">Think you found this?</h3><p class="muted" style="margin:4px 0 0">Post a found report and FoundIt will connect you with the owner.</p></div><a class="btn" href="/report.html?kind=found">${F.icon("hand-heart", 17)} I found it</a></div>`; return;
   }
-  if (IT.kind !== "found" || IT.is_owner || !["open", "claim_pending"].includes(IT.status)) return;
-  const myLost = F.myItems().filter(i => i.kind === "lost");
-  const pre = Number(F.qs.get("lost")) || "";
-  box.innerHTML = `<div class="card mt" id="claimcard"><h3>🙋 Is this yours?</h3>
-    <p class="muted small">The finder kept one detail private. Answer the question below - the finder will review your answer before sharing any contact details.</p>
-    <div class="notice info"><b>${F.esc(IT.verification_question)}</b></div>
-    <label>Your answer</label><input id="c_ans" maxlength="300">
-    <label>How can the finder reach you?</label><input id="c_contact" maxlength="120" placeholder="Phone or email (shown only to the finder)">
-    <label>Your name <span class="opt">(optional)</span></label><input id="c_name" maxlength="60">
-    ${myLost.length ? `<label>Link to my lost report <span class="opt">(optional, improves matching statistics)</span></label>
-      <select id="c_lost"><option value="">— none —</option>${myLost.map(l => `<option value="${l.id}" ${l.id === pre ? "selected" : ""}>#${l.id} ${F.esc(l.title)}</option>`).join("")}</select>` : ""}
-    <div class="row mt"><button class="btn" id="c_go">Send claim</button></div></div>`;
+  if (IT.kind !== "found" || IT.is_owner || !ACTIVE.includes(IT.status)) return;
+  const myLost = F.myItems().filter(i => i.kind === "lost"), pre = Number(F.qs.get("lost")) || "";
+  box.innerHTML = `<div class="card mt" id="claimcard"><h3>${F.icon("hand-heart", 19)} Is this yours?</h3>
+    <p class="muted small">The finder kept one detail private. Answer the question below. The finder will review your answer before sharing any contact details.</p>
+    <div class="notice info">${F.icon("fingerprint", 18)}<span><strong>${F.esc(IT.verification_question)}</strong></span></div>
+    <label for="c_ans">Your answer</label><input id="c_ans" maxlength="300">
+    <label for="c_contact">How can the finder reach you?</label><input id="c_contact" maxlength="120" placeholder="Phone or email (shown only to the finder)">
+    <label for="c_name">Your name <span class="opt">(optional)</span></label><input id="c_name" maxlength="60">
+    ${myLost.length ? `<label for="c_lost">Link to my lost report <span class="opt">(optional, improves matching statistics)</span></label>
+      <select id="c_lost"><option value="">None</option>${myLost.map(l => `<option value="${l.id}" ${l.id === pre ? "selected" : ""}>#${l.id} ${F.esc(l.title)}</option>`).join("")}</select>` : ""}
+    <div class="row mt-lg"><button class="btn" id="c_go" type="button">${F.icon("send", 16)} Send claim</button></div></div>`;
   F.$("#c_go").addEventListener("click", async () => {
-    const lostId = F.$("#c_lost") ? Number(F.$("#c_lost").value) || null : null;
-    const btn = F.$("#c_go"); btn.disabled = true;
+    const lostId = F.$("#c_lost") ? Number(F.$("#c_lost").value) || null : null, btn = F.$("#c_go"); btn.disabled = true;
     try {
       const c = await F.api("/api/claims", {method: "POST", json: {found_id: ID, answer: F.$("#c_ans").value, contact: F.$("#c_contact").value,
         name: F.$("#c_name").value || null, lost_id: lostId, lost_token: lostId ? F.tokenFor(lostId) : null}});
@@ -133,30 +135,33 @@ function renderClaimForm() {
 // ---------------------------------------------------------------- smart matches
 async function renderMatches() {
   const box = F.$("#matchbox");
-  if (!["open", "claim_pending"].includes(IT.status)) { box.innerHTML = ""; return; }
-  let r; try { r = await F.api(`/api/items/${ID}/matches`); } catch { return; }
-  const title = IT.kind === "lost" ? "✨ Smart matches - found items that may be yours" : "✨ Smart matches - lost reports that may belong to this item";
+  if (!ACTIVE.includes(IT.status)) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="mt-lg">${F.skeletonCards(0)}<div class="skel" style="height:150px"></div></div>`;
+  let r; try { r = await F.api(`/api/items/${ID}/matches`); } catch { box.innerHTML = ""; return; }
+  const head = `<div class="section-head mt-lg"><div><span class="eyebrow">${F.icon("sparkles", 15)} Smart matches</span><h2>${IT.kind === "lost" ? "Found items that may be yours" : "Lost reports that may belong to this item"}</h2></div></div>`;
   if (!r.matches.length) {
-    box.innerHTML = `<div class="card mt"><h2>${title}</h2><p class="muted">No likely matches yet. New reports are checked automatically - check back soon${IT.kind === "lost" ? ", or <a href='/browse.html?kind=found'>browse found items</a>" : ""}.</p></div>`; return;
+    box.innerHTML = head + F.empty("scan-search", "No likely matches yet", `New reports are checked automatically, so check back soon.${IT.kind === "lost" ? " You can also browse found items." : ""}`,
+      IT.kind === "lost" ? `<a class="btn secondary sm" href="/browse.html?kind=found">Browse found items</a>` : ""); return;
   }
-  box.innerHTML = `<h2 class="mt">${title}</h2><p class="muted small">Scores combine description, photo, category, place and date. Hover a bar to see its weight. They are <b>similarity scores, not probabilities</b>.</p>` +
-    r.matches.map(m => {
+  box.innerHTML = head + `<p class="muted small">Scores combine description, photo, category, place and date. Hover a bar to see its weight. These are <strong>similarity scores, not probabilities</strong>.</p>` +
+    r.matches.map((m, i) => {
       const o = m.other, lostId = IT.kind === "lost" ? IT.id : o.id;
-      return `<div class="match" data-m="${m.match_id}">
-        <a class="mpic" href="/item.html?id=${o.id}">${F.pic(o)}</a>
-        <div><div>${F.kindBadge(o.kind)} <span class="badge c-${m.confidence}">${m.confidence} confidence</span></div>
-          <a href="/item.html?id=${o.id}"><b>${F.esc(o.title)}</b></a>
-          <div class="small muted">📍 ${F.esc(o.zone_name)} · ${F.fmtDate(o.event_date)}</div>
+      return `<article class="match${i === 0 ? " top" : ""}" data-m="${m.match_id}">
+        <a class="mpic" href="/item.html?id=${o.id}" aria-label="Open ${F.esc(o.title)}">${F.media(o, 40)}</a>
+        <div><div class="row" style="gap:8px">${i === 0 ? '<span class="badge c-high">Best match</span>' : ""}${F.kindBadge(o.kind)}<span class="badge c-${m.confidence}">${m.confidence} confidence</span></div>
+          <a class="match-title" href="/item.html?id=${o.id}">${F.esc(o.title)}</a>
+          <div class="small muted" style="display:flex;gap:14px;flex-wrap:wrap"><span>${F.icon("map-pin", 14)} ${F.esc(o.zone_name)}</span><span>${F.icon("calendar", 14)} ${F.fmtDate(o.event_date)}</span></div>
           ${F.scoreBars(m.breakdown, m.weights_used)}
-          <ul class="reasons">${m.reasons.map(x => `<li>${F.esc(x)}</li>`).join("")}</ul></div>
-        <div class="score"><big>${Math.round(m.score_total * 100)}%</big><span class="small muted">match #${m.rank}</span>
-          <div class="row mt" style="gap:6px">
-            ${IT.kind === "lost" ? `<a class="btn small" href="/item.html?id=${o.id}&lost=${lostId}">This is mine</a>` : `<a class="btn small ghost" href="/item.html?id=${o.id}">View</a>`}
-            ${IT.is_owner ? `<button class="btn ghost small" data-fb="good" title="Looks right">👍</button><button class="btn ghost small" data-fb="bad" title="Not a match">👎</button>` : ""}</div>
-          ${m.feedback ? `<div class="small muted mt">You rated: ${m.feedback === "good" ? "👍" : "👎"}</div>` : ""}</div></div>`;
+          <div class="chips">${m.reasons.map(x => `<span class="chip">${F.esc(x)}</span>`).join("")}</div></div>
+        <div class="score">${F.ring(m.score_total)}<span class="small muted">match #${m.rank}</span>
+          <div class="row" style="gap:6px;justify-content:center">
+            ${IT.kind === "lost" ? `<a class="btn sm" href="/item.html?id=${o.id}&lost=${lostId}">This is mine</a>` : `<a class="btn sm secondary" href="/item.html?id=${o.id}">View</a>`}
+            ${IT.is_owner ? `<button class="icon-btn" style="width:34px;height:34px" data-fb="good" type="button" aria-label="Looks right" title="Looks right">${F.icon("thumbs-up", 16)}</button><button class="icon-btn" style="width:34px;height:34px" data-fb="bad" type="button" aria-label="Not a match" title="Not a match">${F.icon("thumbs-down", 16)}</button>` : ""}</div>
+          ${m.feedback ? `<div class="small muted">You rated: ${m.feedback === "good" ? "looks right" : "not a match"}</div>` : ""}</div></article>`;
     }).join("");
+  F.animate(box);
   F.$$("[data-fb]", box).forEach(b => b.addEventListener("click", async () => {
-    try { await F.api(`/api/matches/${b.closest(".match").dataset.m}/feedback`, {method: "POST", json: {feedback: b.dataset.fb}, headers: F.authHeaders(ID)}); F.toast("Thanks - this helps improve matching", "ok"); renderMatches(); }
+    try { await F.api(`/api/matches/${b.closest(".match").dataset.m}/feedback`, {method: "POST", json: {feedback: b.dataset.fb}, headers: F.authHeaders(ID)}); F.toast("Thanks. This helps improve matching.", "ok"); renderMatches(); }
     catch (e) { F.toast(e.message, "err"); }
   }));
 }

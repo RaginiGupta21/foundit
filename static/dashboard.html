@@ -1,17 +1,17 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>"><link rel="stylesheet" href="/css/style.css"><title>Analytics - FoundIt</title></head><body>
-<main><div class="wrap">
-  <div class="row mb"><h1 class="grow" style="margin:0">Community analytics</h1>
-    <label style="margin:0;font-weight:400"><input type="checkbox" id="demo" checked> include demo data</label></div>
-  <div class="notice warn hidden" id="demobanner">🧪 This dashboard includes <b id="demon">0</b> simulated demo reports. Untick the box to see real pilot data only.</div>
-  <div class="kpis" id="kpis"></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="FoundIt ranks likely matches for lost and found items and explains every score. No accounts, privacy first."><meta name="theme-color" content="#4f46e5"><link rel="icon" href="/img/logo.svg" type="image/svg+xml"><link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/js/theme.js"></script><link rel="stylesheet" href="/css/style.css"><title>Community analytics - FoundIt</title></head><body>
+<main id="main"><div class="container">
+  <div class="section-head" style="margin-top:0"><div><h1 style="margin:0">Community analytics</h1><p class="muted" style="margin:6px 0 0">What gets lost, where, and how quickly items come home.</p></div>
+    <label class="switch" for="demo"><input type="checkbox" id="demo" checked role="switch"> Include demo data</label></div>
+  <div class="notice warn hidden" id="demobanner"><i data-i="triangle-alert" data-s="18"></i><span>This dashboard includes <strong id="demon">0</strong> simulated demo reports. Switch off “Include demo data” to see real pilot data only.</span></div>
+  <div class="kpi-grid" id="kpis" aria-live="polite"></div>
   <div class="charts">
-    <div class="chartbox"><h3>Reports per day</h3><canvas id="c_time"></canvas></div>
-    <div class="chartbox"><h3>What gets lost? (by category)</h3><canvas id="c_cat"></canvas></div>
-    <div class="chartbox"><h3>Hotspot map (campus plan, bubble = reports)</h3><canvas id="c_map"></canvas></div>
-    <div class="chartbox"><h3>Top locations</h3><canvas id="c_spots"></canvas></div>
-    <div class="chartbox"><h3>Best-match score of each lost report</h3><canvas id="c_hist"></canvas><p class="small muted">Higher scores = the system found a convincing candidate.</p></div>
-    <div class="chartbox"><h3>Claim outcomes &amp; match ratings</h3><canvas id="c_out"></canvas></div>
+    <figure class="chartbox" style="margin:0"><h3>Reports per day</h3><p class="sub">New lost and found reports, last 45 days</p><div class="cwrap"><canvas id="c_time" role="img" aria-label="Line chart of lost and found reports per day"></canvas></div></figure>
+    <figure class="chartbox" style="margin:0"><h3>What gets lost?</h3><p class="sub">Reports by category, with how many were resolved</p><div class="cwrap"><canvas id="c_cat" role="img" aria-label="Bar chart of reports by category"></canvas></div></figure>
+    <figure class="chartbox" style="margin:0"><h3>Hotspot map</h3><p class="sub">Campus plan; bigger bubble = more reports</p><div class="cwrap"><canvas id="c_map" role="img" aria-label="Bubble map of report hotspots"></canvas></div></figure>
+    <figure class="chartbox" style="margin:0"><h3>Top locations</h3><p class="sub">Where items are lost and found</p><div class="cwrap"><canvas id="c_spots" role="img" aria-label="Bar chart of top locations"></canvas></div></figure>
+    <figure class="chartbox" style="margin:0"><h3>Best-match score per lost report</h3><p class="sub">Higher scores mean the system found a convincing candidate</p><div class="cwrap"><canvas id="c_hist" role="img" aria-label="Histogram of best match scores"></canvas></div></figure>
+    <figure class="chartbox" style="margin:0"><h3>Claims and match ratings</h3><p class="sub">How verification and suggestion feedback turned out</p><div class="cwrap"><canvas id="c_out" role="img" aria-label="Doughnut chart of claim outcomes and ratings"></canvas></div></figure>
   </div>
   <p class="small muted mt" id="fallback"></p>
 </div></main>
-<script src="/js/vendor/chart.umd.js"></script><script src="/js/api.js"></script><script src="/js/dashboard.js"></script></body></html>
+<script src="/js/vendor/chart.umd.js"></script><script src="/js/icons.js"></script><script src="/js/api.js"></script><script src="/js/dashboard.js"></script></body></html>

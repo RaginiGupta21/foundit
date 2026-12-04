@@ -1,11 +1,8 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>"><link rel="stylesheet" href="/css/style.css"><title>Item - FoundIt</title></head><body>
-<main><div class="wrap">
-  <p><a href="/browse.html">← Back to browse</a></p>
-  <div id="view"><p class="muted">Loading…</p></div>
-  <div id="ownerbox"></div>
-  <div id="claimsbox"></div>
-  <div id="claimform"></div>
-  <div id="matchbox"></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="FoundIt ranks likely matches for lost and found items and explains every score. No accounts, privacy first."><meta name="theme-color" content="#4f46e5"><link rel="icon" href="/img/logo.svg" type="image/svg+xml"><link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/js/theme.js"></script><link rel="stylesheet" href="/css/style.css"><title>Item - FoundIt</title></head><body>
+<main id="main"><div class="container">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/browse.html">Browse</a><i data-i="chevron-right" data-s="14"></i><span id="crumb">Report</span></nav>
+  <div id="view"><div class="detail"><div class="skel" style="aspect-ratio:1/1"></div><div style="display:grid;gap:14px"><div class="skel" style="height:22px;width:30%"></div><div class="skel" style="height:40px;width:80%"></div><div class="skel" style="height:90px"></div><div class="skel" style="height:160px"></div></div></div></div>
+  <div id="ownerbox"></div><div id="claimsbox"></div><div id="claimform"></div><div id="matchbox"></div>
 </div></main>
-<dialog id="editdlg"><form method="dialog" id="editform"></form></dialog>
-<script src="/js/api.js"></script><script src="/js/item.js"></script></body></html>
+<dialog id="editdlg" aria-labelledby="edit-h"><form method="dialog" id="editform"></form></dialog>
+<script src="/js/icons.js"></script><script src="/js/api.js"></script><script src="/js/item.js"></script></body></html>

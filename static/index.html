@@ -1,21 +1,70 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>"><link rel="stylesheet" href="/css/style.css"><title>FoundIt - Smart Community Lost &amp; Found</title></head><body>
-<main><div class="wrap">
-  <section class="hero">
-    <h1>Lost something? Found something? Let the match find the owner.</h1>
-    <p>Post a report with a photo and a few details. FoundIt ranks possible matches by <b>description, photo, place and date</b> - and shows you <i>why</i> each one scored the way it did.</p>
-    <div class="row"><a class="btn big" href="/report.html?kind=lost">😟 I lost something</a><a class="btn big ghost" href="/report.html?kind=found">🙌 I found something</a></div>
-  </section>
-  <div class="stats" id="stats"></div>
-  <h2>How it works</h2>
-  <div class="steps4">
-    <a class="card" href="/report.html?kind=lost" style="color:inherit;text-decoration:none"><b>1</b><h3>Report</h3><p class="muted small">Add what, where and when - plus a photo. No account needed.</p></a>
-    <a class="card" href="/my.html" style="color:inherit;text-decoration:none"><b>2</b><h3>Smart matches</h3><p class="muted small">Text, photo, place and date are scored and combined into one explainable match score. Open your reports to see them →</p></a>
-    <a class="card" href="/about.html#privacy" style="color:inherit;text-decoration:none"><b>3</b><h3>Verify</h3><p class="muted small">Owners answer a private question set by the finder. The finder decides - never the machine.</p></a>
-    <a class="card" href="/about.html#privacy" style="color:inherit;text-decoration:none"><b>4</b><h3>Hand over</h3><p class="muted small">Contact details are revealed only after approval, then the item is marked returned.</p></a>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="FoundIt ranks likely matches for lost and found items and explains every score. No accounts, privacy first."><meta name="theme-color" content="#4f46e5"><link rel="icon" href="/img/logo.svg" type="image/svg+xml"><link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/js/theme.js"></script><link rel="stylesheet" href="/css/style.css"><title>FoundIt - Smart community lost &amp; found</title></head><body>
+<main id="main"><div class="container">
+  <section class="hero" aria-labelledby="h1"><div class="hero-grid">
+    <div>
+      <span class="eyebrow"><i data-i="sparkles" data-s="16"></i> Explainable matching</span>
+      <h1 id="h1">Lost something? Let the <em>match</em> find its owner.</h1>
+      <p class="lead">Post a report with a photo and a few details. FoundIt ranks likely matches using description, photo, place and date, and shows you <strong>why</strong> each one scored the way it did.</p>
+      <div class="row">
+        <a class="btn lg" href="/report.html?kind=lost"><i data-i="search" data-s="19"></i> I lost something</a>
+        <a class="btn lg secondary" href="/report.html?kind=found"><i data-i="hand-heart" data-s="19"></i> I found something</a>
+      </div>
+      <div class="trust"><span><i data-i="circle-check" data-s="17"></i> No account needed</span><span><i data-i="lock" data-s="17"></i> Contact details stay private</span><span><i data-i="badge-check" data-s="17"></i> Finder verifies the owner</span></div>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="tag"><i data-i="sparkles" data-s="15"></i> Smart match</div>
+      <div class="mock-top"><div class="thumb" id="mockthumb"></div><div style="flex:1;min-width:0"><div class="match-title">Black Samsung phone</div><div class="small muted">Central Library &middot; today</div><div style="margin-top:6px"><span class="badge c-high">high confidence</span></div></div><div id="mockring"></div></div>
+      <div class="bars" style="margin-top:16px">
+        <div class="bar"><span>Description</span><div class="track2"><div class="fill" style="width:88%"></div></div><span>88%</span></div>
+        <div class="bar"><span>Photo</span><div class="track2"><div class="fill" style="width:74%"></div></div><span>74%</span></div>
+        <div class="bar"><span>Place</span><div class="track2"><div class="fill" style="width:100%"></div></div><span>100%</span></div>
+        <div class="bar"><span>Date</span><div class="track2"><div class="fill" style="width:100%"></div></div><span>100%</span></div>
+      </div>
+      <div class="chips"><span class="chip">same category</span><span class="chip">shares: samsung, black, cracked</span></div>
+    </div>
+  </div></section>
+
+  <div class="stat-strip" id="stats" aria-label="Community numbers">
+    <div class="stat-card"><div class="ico"><i data-i="search" data-s="22"></i></div><div><b data-k="lost">0</b><span>lost reports</span></div></div>
+    <div class="stat-card"><div class="ico"><i data-i="hand-heart" data-s="22"></i></div><div><b data-k="found">0</b><span>found reports</span></div></div>
+    <div class="stat-card"><div class="ico"><i data-i="handshake" data-s="22"></i></div><div><b data-k="resolved">0</b><span>matched or returned</span></div></div>
+    <div class="stat-card"><div class="ico"><i data-i="trending-up" data-s="22"></i></div><div><b data-k="rate">0</b><span>recovery rate</span></div></div>
   </div>
-  <div class="row mt"><h2 class="grow" style="margin:0">Recently found</h2><a href="/browse.html?kind=found">See all →</a></div>
-  <div class="grid mt" id="found"></div>
-  <div class="row mt"><h2 class="grow" style="margin:0">Recently lost</h2><a href="/browse.html?kind=lost">See all →</a></div>
-  <div class="grid mt" id="lost"></div>
+
+  <section class="section" aria-labelledby="how-h">
+    <div class="section-head"><div><span class="eyebrow">How it works</span><h2 id="how-h">From “where is it?” to handed back in four steps</h2></div></div>
+    <div class="how">
+      <a class="how-step" href="/report.html?kind=lost"><span class="n">1</span><div class="ico"><i data-i="pencil" data-s="22"></i></div><h3>Report</h3><p>Add what, where and when, plus a photo. No account needed.</p></a>
+      <a class="how-step" href="/my.html"><span class="n">2</span><div class="ico"><i data-i="sparkles" data-s="22"></i></div><h3>Smart matches</h3><p>Description, photo, place and date are scored and combined, with reasons you can read.</p></a>
+      <a class="how-step" href="/about.html#privacy"><span class="n">3</span><div class="ico"><i data-i="fingerprint" data-s="22"></i></div><h3>Verify</h3><p>Owners answer a private question set by the finder. The finder decides, never the machine.</p></a>
+      <a class="how-step" href="/about.html#privacy"><span class="n">4</span><div class="ico"><i data-i="handshake" data-s="22"></i></div><h3>Hand over</h3><p>Contact details are revealed only after approval, then the item is marked returned.</p></a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="why-h">
+    <div class="section-head"><div><span class="eyebrow">Why it is different</span><h2 id="why-h">Built to be understood and trusted</h2></div></div>
+    <div class="features">
+      <div class="feature"><i data-i="scan-search" data-s="26"></i><h3>Every score explained</h3><p>See how description, photo, place and date contributed, plus plain-English reasons for each match.</p></div>
+      <div class="feature"><i data-i="shield-check" data-s="26"></i><h3>Privacy by design</h3><p>No accounts, hidden contact details, photo metadata stripped, ID cards never photographed, automatic expiry.</p></div>
+      <div class="feature"><i data-i="badge-check" data-s="26"></i><h3>Verified hand-over</h3><p>The finder keeps one detail secret. Only someone who knows it gets through, and the finder approves.</p></div>
+      <div class="feature"><i data-i="image-off" data-s="26"></i><h3>Works without a photo</h3><p>No picture? The photo signal is dropped and the rest are rescaled, so reports are never unfairly penalised.</p></div>
+      <div class="feature"><i data-i="brain-circuit" data-s="26"></i><h3>Measured, not guessed</h3><p>Each signal is tested with ablation studies, ranking metrics and cross-validation.</p></div>
+      <div class="feature"><i data-i="chart-column" data-s="26"></i><h3>Community insight</h3><p>A live dashboard shows hotspots, what gets lost, and how fast items come home.</p></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="found-h">
+    <div class="section-head"><h2 id="found-h">Recently found</h2><a href="/browse.html?kind=found">See all <i data-i="arrow-right" data-s="16"></i></a></div>
+    <div class="grid" id="found"></div>
+  </section>
+  <section class="section" aria-labelledby="lost-h">
+    <div class="section-head"><h2 id="lost-h">Recently lost</h2><a href="/browse.html?kind=lost">See all <i data-i="arrow-right" data-s="16"></i></a></div>
+    <div class="grid" id="lost"></div>
+  </section>
+
+  <section class="section"><div class="cta-band">
+    <div><h2>Found it? Lost it? Start in a minute.</h2><p>It is free, needs no login, and your contact details stay private.</p></div>
+    <div class="row"><a class="btn lg" href="/report.html?kind=lost">Report a lost item</a><a class="btn lg secondary" href="/report.html?kind=found">Report a found item</a></div>
+  </div></section>
 </div></main>
-<script src="/js/api.js"></script><script src="/js/home.js"></script></body></html>
+<script src="/js/icons.js"></script><script src="/js/api.js"></script><script src="/js/home.js"></script></body></html>

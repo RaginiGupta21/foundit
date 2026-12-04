@@ -63,8 +63,9 @@ def browser():
         b.close()
 
 
-def _page(browser, errors, storage=None, viewport=(1280, 900)):
-    ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]})
+def _page(browser, errors, storage=None, viewport=(1280, 900), bypass_csp=False, scheme=None):
+    ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]}, bypass_csp=bypass_csp,
+                              color_scheme=scheme or "light")
     if storage:
         ctx.add_init_script("for (const [k,v] of Object.entries(%s)) localStorage.setItem(k, JSON.stringify(v));" % json.dumps(storage))
     page = ctx.new_page()
@@ -110,7 +111,7 @@ def test_home_shows_live_stats_and_cards(server, browser):
     ctx, page = _page(browser, errors)
     page.goto(server["base"] + "/")
     page.wait_for_selector(".icard")
-    assert page.locator(".stat").count() == 4 and page.locator(".icard").count() >= 4
+    assert page.locator(".stat-card").count() == 4 and page.locator(".icard").count() >= 4
     ctx.close()
     assert errors == []
 
@@ -121,7 +122,7 @@ def test_browse_filters_and_search(server, browser):
     page.goto(server["base"] + "/browse.html")
     page.wait_for_selector(".icard")
     total = page.inner_text("#count")
-    page.select_option("select[name=kind]", "lost")
+    page.click('#kindseg [data-kind="lost"]')
     wait_until(lambda: page.locator(".icard .b-found").count() == 0)
     page.fill("input[name=q]", "zzzzqqq")
     page.wait_for_selector("text=Nothing matches")
@@ -191,13 +192,13 @@ def test_full_journey_report_match_claim_verify_return(server, browser):
     fctx, finder = _page(browser, errors)
     finder.goto(base + "/report.html?kind=found")
     finder.fill("input[name=title]", "Purple Zorblax umbrella")
-    finder.select_option("select[name=category]", "Other")
-    finder.select_option("select[name=color]", "purple")
+    finder.click('[data-cat="Other"]')
+    finder.click('[data-color="purple"]')
     finder.fill("input[name=brand]", "Zorblax")
     finder.fill("textarea[name=description]", "Foldable umbrella with a wooden handle")
     finder.click("#next")
     finder.set_input_files("#file", photo)
-    finder.wait_for_selector("#prev:not(.hidden)")
+    finder.wait_for_selector("#prev", state="visible")
     finder.click("#next")
     finder.select_option("select[name=zone_id]", label="Central Library")
     finder.click("#next")
@@ -217,8 +218,8 @@ def test_full_journey_report_match_claim_verify_return(server, browser):
     octx, owner = _page(browser, errors)
     owner.goto(base + "/report.html?kind=lost")
     owner.fill("input[name=title]", "Lost purple umbrella Zorblax")
-    owner.select_option("select[name=category]", "Other")
-    owner.select_option("select[name=color]", "purple")
+    owner.click('[data-cat="Other"]')
+    owner.click('[data-color="purple"]')
     owner.fill("textarea[name=description]", "my foldable umbrella, wooden handle with writing")
     owner.click("#next"); owner.click("#next")
     owner.select_option("select[name=zone_id]", label="Central Library")
@@ -233,7 +234,7 @@ def test_full_journey_report_match_claim_verify_return(server, browser):
     score = int(card.locator("big").inner_text().rstrip("%"))
     assert score >= 50
     shot(owner, "item_matches")
-    owner.click("text=👍")
+    owner.click('[data-fb="good"]')
     owner.wait_for_selector("text=You rated")
 
     # 3) owner claims the found item, linking their lost report
@@ -275,7 +276,7 @@ def test_sensitive_category_hides_photo_and_details(server, browser):
     ctx, page = _page(browser, errors)
     page.goto(server["base"] + "/report.html?kind=lost")
     page.fill("input[name=title]", "Priya Nair student ID roll 21CS044")
-    page.select_option("select[name=category]", "ID/Documents")
+    page.click('[data-cat="ID/Documents"]')
     page.click("#next")
     assert page.locator("#sensnote").is_visible() and page.locator("#file").is_disabled()
     page.click("#next")
@@ -296,13 +297,96 @@ def test_sensitive_category_hides_photo_and_details(server, browser):
 def test_mobile_layout_has_no_horizontal_overflow(server, browser):
     errors = []
     ctx, page = _page(browser, errors, viewport=(390, 844))
-    for path in ("/", "/browse.html", "/report.html?kind=lost", f"/item.html?id={server['tokens']['found']['id']}", "/dashboard.html"):
+    for path in ("/", "/browse.html", "/report.html?kind=lost", f"/item.html?id={server['tokens']['found']['id']}", f"/item.html?id={server['tokens']['lost']['id']}", "/dashboard.html", "/about.html", "/my.html"):
         page.goto(server["base"] + path)
         page.wait_for_load_state("networkidle")
         sw, cw = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
         assert sw <= cw + 2, f"{path} overflows: {sw} > {cw}"
+        # stricter: nothing inside <main> may poke out of the viewport (overflow:hidden containers would hide it from scrollWidth)
+        bad = page.evaluate("""() => [...document.querySelectorAll('main *')].filter(e => {
+            if (e.closest('.table-wrap, .honey, dialog, #toasts') || getComputedStyle(e).position === 'fixed') return false;
+            const r = e.getBoundingClientRect(); return r.width > 0 && r.right > window.innerWidth + 1; })
+            .slice(0, 5).map(e => e.tagName + '.' + e.className)""")
+        assert bad == [], f"{path}: elements extend past the viewport: {bad}"
     page.goto(server["base"] + "/")
     page.wait_for_selector(".icard")
     shot(page, "mobile_home")
     ctx.close()
     assert errors == []
+
+
+def test_theme_toggle_persists_and_charts_redraw(server, browser):
+    errors = []
+    ctx, page = _page(browser, errors)
+    page.goto(server["base"] + "/dashboard.html")
+    page.wait_for_selector(".kpi")
+    assert page.get_attribute("html", "data-theme") == "light"
+    page.click("#theme-btn")
+    assert page.get_attribute("html", "data-theme") == "dark"
+    page.wait_for_timeout(300)
+    shot(page, "dashboard_dark")
+    page.reload()
+    page.wait_for_selector(".kpi")
+    assert page.get_attribute("html", "data-theme") == "dark"            # remembered
+    assert page.evaluate("Object.keys(Chart.instances).length") == 6
+    ctx.close()
+    assert errors == []
+
+
+def test_mobile_menu_opens_and_closes(server, browser):
+    errors = []
+    ctx, page = _page(browser, errors, viewport=(390, 844))
+    page.goto(server["base"] + "/")
+    assert not page.locator(".nav-links").is_visible()
+    page.click("#nav-toggle")
+    assert page.locator(".nav-links").is_visible() and page.get_attribute("#nav-toggle", "aria-expanded") == "true"
+    page.click('.nav-links a:has-text("Browse")')
+    page.wait_for_url("**/browse.html")
+    page.wait_for_selector(".icard")
+    shot(page, "mobile_browse")
+    ctx.close()
+    assert errors == []
+
+
+def test_report_wizard_pickers_and_live_preview(server, browser):
+    errors = []
+    ctx, page = _page(browser, errors)
+    page.goto(server["base"] + "/report.html?kind=lost")
+    page.fill("input[name=title]", "Green Nike backpack")
+    page.click('[data-cat="Bag"]')
+    assert page.get_attribute('[data-cat="Bag"]', "aria-checked") == "true"
+    assert "Green Nike backpack" in page.inner_text("#preview-card")
+    page.click("#next")
+    page.click("#next")                                                   # photo is optional
+    page.select_option("select[name=zone_id]", index=3)
+    page.click('[data-d="1"]')                                            # "Yesterday" quick-date chip
+    assert page.input_value("input[name=event_date]") != ""
+    page.click("#next")
+    shot(page, "report_step4")
+    ctx.close()
+    assert errors == []
+
+
+AXE_PAGES = {"home": "/", "browse": "/browse.html", "report": "/report.html?kind=found", "about": "/about.html", "dashboard": "/dashboard.html", "my": "/my.html"}
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_accessibility_audit_axe(server, browser, scheme):
+    """Automated WCAG 2 A/AA audit (axe-core): no serious or critical violations, incl. colour contrast."""
+    errors = []
+    ctx, page = _page(browser, errors, bypass_csp=True, scheme=scheme)
+    t = server["tokens"]
+    pages = dict(AXE_PAGES, item=f"/item.html?id={t['lost']['id']}")
+    failures = []
+    for name, path in pages.items():
+        page.goto(server["base"] + path)
+        page.wait_for_load_state("networkidle")
+        page.wait_for_timeout(500)
+        assert page.get_attribute("html", "data-theme") == scheme
+        page.add_script_tag(path=str(ROOT / "tests/e2e/vendor/axe.min.js"))
+        res = page.evaluate("axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']}})")
+        for v in res["violations"]:
+            if v["impact"] in ("serious", "critical"):
+                failures.append(f"{scheme}/{name}: {v['id']} ({v['impact']}) x{len(v['nodes'])} e.g. {v['nodes'][0]['target']} - {v['nodes'][0].get('failureSummary','')[:160]}")
+    ctx.close()
+    assert failures == [], "\n".join(failures)
