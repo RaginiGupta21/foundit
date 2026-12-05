@@ -2,7 +2,7 @@ F.nav("my");
 async function load() {
   const items = F.myItems(), box = F.$("#items"), attn = [];
   if (!items.length) box.innerHTML = F.empty("clipboard-check", "No reports saved in this browser yet", "Report a lost or found item and it will appear here.",
-    `<div class="row" style="justify-content:center"><a class="btn sm" href="/report.html?kind=lost">Report lost</a><a class="btn secondary sm" href="/report.html?kind=found">Report found</a></div>`);
+    `<div class="row" style="justify-content:center"><a class="btn sm" href="/report.html?kind=lost">Report lost</a><a class="btn secondary sm" href="/report.html?kind=found">Report found</a><a class="btn ghost sm" href="/guide.html#demo">Try the 2-minute demo</a></div>`);
   else box.innerHTML = F.skeletonCards(Math.min(items.length, 4));
   const cards = await Promise.all(items.map(async rec => {
     try {
@@ -45,3 +45,9 @@ F.$("#add").addEventListener("click", async () => {
   } catch (e) { F.toast(e.message, "err"); }
 });
 load();
+
+Tour.register("my", [
+  {target: "#items", title: "Your reports", body: "Everything you posted in <strong>this browser</strong>, with the number of possible matches and any claims waiting for you."},
+  {target: "#claims", title: "Your claims", body: "Items you claimed as an owner. Open one to see whether the finder approved it and, if so, how to arrange the hand-over."},
+  {target: "#add", title: "Using another device?", body: "Enter a report number and the manage key you were given when you submitted it to bring that report here."},
+]);

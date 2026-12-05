@@ -77,3 +77,35 @@ def test_recompute_all_matches_incremental(client, make_item, db):
     match_service.recompute_all(db)
     after = [(m.lost_id, m.found_id, round(m.score_total, 6)) for m in db.query(Match).all()]
     assert sorted(before) == sorted(after) and before
+
+
+def test_practice_and_real_reports_never_match_each_other(client, make_item):
+    real_lost = make_item("lost", title="Black wallet", category="Wallet", color="black")
+    practice_found = make_item("found", title="Black wallet", category="Wallet", color="black", practice="true")
+    assert practice_found["is_demo"] is True and real_lost["is_demo"] is False
+    assert client.get(f"/api/items/{real_lost['id']}/matches").json()["matches"] == []
+    practice_lost = make_item("lost", title="Black wallet", category="Wallet", color="black", practice="true")
+    m = client.get(f"/api/items/{practice_lost['id']}/matches").json()["matches"]
+    assert [x["other"]["id"] for x in m] == [practice_found["id"]]
+    real_found = make_item("found", title="Black wallet", category="Wallet", color="black")
+    assert [x["other"]["id"] for x in client.get(f"/api/items/{real_lost['id']}/matches").json()["matches"]] == [real_found["id"]]
+
+
+def test_recompute_all_keeps_pools_separate(client, make_item, db):
+    from app.db.models import Match
+    from app.services import match_service
+    a = make_item("lost", title="Black wallet", category="Wallet", color="black")
+    b = make_item("found", title="Black wallet", category="Wallet", color="black", practice="true")
+    c = make_item("found", title="Black wallet", category="Wallet", color="black")
+    match_service.recompute_all(db)
+    pairs = {(m.lost_id, m.found_id) for m in db.query(Match).all()}
+    assert pairs == {(a["id"], c["id"])} and (a["id"], b["id"]) not in pairs
+
+
+def test_practice_filter_and_demo_mode_flag(client, make_item):
+    assert client.get("/api/meta").json()["demo_mode"] is False
+    make_item("lost", title="Real thing")
+    make_item("lost", title="Practice thing", practice="true")
+    assert client.get("/api/meta").json()["demo_mode"] is True
+    L = lambda **p: client.get("/api/items", params=p).json()
+    assert L()["total"] == 2 and L(practice="hide")["total"] == 1 and L(practice="only")["items"][0]["title"] == "Practice thing"

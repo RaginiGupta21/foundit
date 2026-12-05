@@ -8,6 +8,7 @@ async function load() {
   try { c = await F.api(`/api/claims/${ID}`, {headers: {"X-Claim-Token": TOKEN}}); }
   catch (e) { v.innerHTML = F.empty("circle-x", "Cannot open this claim", F.esc(e.message), `<a class="btn sm" href="/my.html">My reports</a>`); return; }
   const returned = c.item_status === "returned";
+  if (returned) F.mission.mark("returned");
   const idx = returned ? 3 : c.status === "approved" ? 2 : 1;
   const copy = returned ? ["party-popper", "ok", "Item returned", "Glad it found its way home. Thank you for using FoundIt!"]
     : {pending: ["clock", "warn", "Waiting for the finder", "The finder has been asked to review your answer. Check back here; there is nothing more to do right now."],

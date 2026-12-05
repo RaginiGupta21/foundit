@@ -68,7 +68,7 @@ const F = (() => {
       <div class="icard-media">${media(it, 52)}<div class="icard-kind">${kindBadge(it.kind)}</div></div>
       <div class="icard-body"><div class="icard-title">${esc(it.title)}</div>
         <div class="icard-meta"><span>${icon("map-pin", 14)}${esc(it.zone_name)}</span><span>${icon("calendar", 14)}${fmtDate(it.event_date)}</span></div>
-        <div class="icard-foot">${statusBadge(it.status)}<span class="small muted">${ago(it.created_at)}</span></div></div></a>`;
+        <div class="icard-foot"><span class="row" style="gap:6px">${statusBadge(it.status)}${it.is_demo ? '<span class="pill" style="padding:2px 8px;font-size:.72rem">Practice</span>' : ""}</span><span class="small muted">${ago(it.created_at)}</span></div></div></a>`;
   }
   const skeletonCards = (n = 4) => Array.from({length: n}, () =>
     `<div class="skel-card" aria-hidden="true"><div class="skel" style="aspect-ratio:4/3"></div><div style="padding:16px;display:grid;gap:10px"><div class="skel" style="height:16px;width:80%"></div><div class="skel" style="height:12px;width:55%"></div><div class="skel" style="height:12px;width:40%"></div></div></div>`).join("");
@@ -125,7 +125,7 @@ const F = (() => {
   const LOGO = `<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><circle cx="14" cy="14" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M19 19l5.5 5.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M11.3 14.2l2 2 3.6-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   function nav(active) {
     const links = [["home", "/", "Home", "layout-dashboard"], ["browse", "/browse.html", "Browse", "search"], ["my", "/my.html", "My reports", "clipboard-check"],
-                   ["dashboard", "/dashboard.html", "Analytics", "chart-column"], ["about", "/about.html", "How it works", "circle-help"]];
+                   ["dashboard", "/dashboard.html", "Analytics", "chart-column"], ["guide", "/guide.html", "Guide", "book-open"], ["about", "/about.html", "About", "info"]];
     document.body.insertAdjacentHTML("afterbegin", `
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ringgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs></svg>
       <a class="skip-link" href="#main">Skip to content</a>
@@ -133,6 +133,7 @@ const F = (() => {
         <a class="brand" href="/" aria-label="FoundIt - home">${LOGO}<span>Found<b>It</b></span></a>
         <nav class="nav-links" id="nav-links" aria-label="Main">${links.map(([k, h, t, ic]) => `<a class="nav-link" href="${h}"${k === active ? ' aria-current="page"' : ""}>${icon(ic, 17)}${t}</a>`).join("")}</nav>
         <div class="nav-actions">
+          <button class="icon-btn" id="help-btn" type="button" aria-label="Help: take a tour of this page" title="Take a tour of this page">${icon("circle-help", 18)}</button>
           <button class="icon-btn" id="theme-btn" type="button"></button>
           <a class="btn sm" href="/report.html?kind=lost">${icon("plus", 16)}Report an item</a>
           <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">${icon("menu", 20)}</button>
@@ -141,16 +142,34 @@ const F = (() => {
       <div class="foot-grid">
         <div><a class="brand" href="/" style="margin-bottom:10px">${LOGO}<span>Found<b>It</b></span></a><p style="max-width:300px">A community lost-and-found network that ranks likely matches and explains every score - with privacy built in.</p></div>
         <div><h4>Use it</h4><a href="/report.html?kind=lost">Report a lost item</a><a href="/report.html?kind=found">Report a found item</a><a href="/browse.html">Browse reports</a><a href="/my.html">My reports</a></div>
-        <div><h4>Learn</h4><a href="/about.html">How matching works</a><a href="/about.html#privacy">Privacy &amp; safety</a><a href="/dashboard.html">Community analytics</a></div>
+        <div><h4>Learn</h4><a href="/guide.html">User guide</a><a href="/guide.html#demo">2-minute demo</a><a href="/about.html">How matching works</a><a href="/about.html#privacy">Privacy &amp; safety</a><a href="/dashboard.html">Community analytics</a></div>
         <div><h4>Project</h4><a href="/docs">API documentation</a><a href="/admin.html">Admin</a><a href="/about.html#feedback">Give feedback</a></div>
       </div>
       <div class="foot-bottom"><span>FoundIt - a Data Science community project</span><span>No accounts. Contact details stay private until an owner is verified.</span></div></div></footer>`);
     hydrate();
+    $("#help-btn").addEventListener("click", () => (typeof Tour !== "undefined" ? Tour.startCurrent() : (location.href = "/guide.html")));
     const tb = $("#theme-btn"); tb.addEventListener("click", () => setTheme(theme() === "dark" ? "light" : "dark")); setTheme(theme());
     const tg = $("#nav-toggle");
     tg.addEventListener("click", () => { const o = $("#topbar").classList.toggle("open"); tg.setAttribute("aria-expanded", o); tg.setAttribute("aria-label", o ? "Close menu" : "Open menu"); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#topbar").classList.contains("open")) { $("#topbar").classList.remove("open"); tg.setAttribute("aria-expanded", "false"); tg.focus(); } });
   }
+
+  /* "?" popover: F.help("id", "text") -> accessible disclosure button; closes on outside click / Escape */
+  const help = (id, text) => `<span class="help-wrap"><button type="button" class="help-btn" aria-label="What does this mean?" aria-expanded="false" aria-controls="${id}">${icon("circle-help", 16)}</button><span class="help-pop" id="${id}" role="note" hidden>${text}</span></span>`;
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".help-btn");
+    $$(".help-btn[aria-expanded=true]").forEach(x => { if (x !== b) { x.setAttribute("aria-expanded", "false"); document.getElementById(x.getAttribute("aria-controls")).hidden = true; } });
+    if (b) { const pop = document.getElementById(b.getAttribute("aria-controls")), open = pop.hidden; pop.hidden = !open; b.setAttribute("aria-expanded", open); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".help-btn[aria-expanded=true]").forEach(x => { x.setAttribute("aria-expanded", "false"); document.getElementById(x.getAttribute("aria-controls")).hidden = true; x.focus(); }); });
+
+  /* "Demo mission": which steps of the guided demo this browser has completed */
+  const MISSION_KEY = "foundit.mission";
+  const mission = {
+    get: () => { try { return JSON.parse(localStorage.getItem(MISSION_KEY) || "{}"); } catch { return {}; } },
+    mark: k => { const m = mission.get(); if (!m[k]) { m[k] = true; try { localStorage.setItem(MISSION_KEY, JSON.stringify(m)); } catch {} } },
+    reset: () => { try { localStorage.removeItem(MISSION_KEY); } catch {} },
+  };
 
   async function download(path, filename, headers) {
     const res = await fetch(path, {headers});
@@ -166,5 +185,5 @@ const F = (() => {
 
   return {api, esc, $, $$, qs, icon, hydrate, catTile, CAT, myItems, myClaims, saveItem, saveClaim, forgetItem, tokenFor, claimTokenFor, authHeaders, meta,
           fmtDate, ago, pct, kindBadge, statusBadge, media, itemCard, skeletonCards, empty, ring, scoreBars, animate, countUp, toast, copyText,
-          theme, setTheme, nav, download, fillSelect, STATUS_LABEL, SIGNALS};
+          theme, setTheme, nav, help, mission, download, fillSelect, STATUS_LABEL, SIGNALS};
 })();

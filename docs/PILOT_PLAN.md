@@ -28,8 +28,9 @@ For the previous 4–6 weeks (or from the first 2 weeks of observation), record 
 
 ## 5. Pre-launch checklist
 - [ ] Edit `data/campus_zones.csv` for the real locations (x/y in metres from any origin; a rough sketch is fine).
-- [ ] Set `FOUNDIT_ADMIN_PASSWORD`; run `python scripts/clear_demo.py`.
+- [ ] Set `FOUNDIT_ADMIN_PASSWORD`; run `python scripts/clear_demo.py` (removes demo **and** practice reports; practice reports posted later are kept separate from real ones and can be purged from Admin).
 - [ ] Deploy (see `DEPLOYMENT.md`) on a stable HTTPS address; set a nightly `scripts/backup_db.py`.
+- [ ] Put the in-app guide (`/guide.html`) on every poster/announcement; run one 10-minute onboarding session (plan in `docs/USER_GUIDE.md`) and let people post a *practice* report.
 - [ ] Test the full flow with 3–5 volunteers (lost, found, claim, approve, return) on their own phones.
 - [ ] QR-code posters at notice boards, canteen, library, hostel entrances (text below).
 - [ ] Brief the person at the found-items desk: they may be a finder/handler in the app.

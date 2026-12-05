@@ -1,9 +1,9 @@
 F.nav("browse");
 const form = F.$("#f"), LIMIT = 12; let offset = 0, timer, seq = 0, ZONES = [];
-const filtersActive = () => ["q", "kind", "category", "zone_id", "date_from", "date_to"].filter(n => form.elements[n].value).concat(form.elements.status.value !== "active" ? ["status"] : []);
+const filtersActive = () => ["q", "kind", "category", "zone_id", "date_from", "date_to"].filter(n => form.elements[n].value).concat(form.elements.status.value !== "active" ? ["status"] : []).concat(form.elements.practice.checked ? ["practice"] : []);
 
 function chips() {
-  const lab = {q: v => `“${v}”`, kind: v => v, category: v => v, zone_id: v => (ZONES.find(z => String(z.id) === v) || {}).name, date_from: v => "from " + v, date_to: v => "to " + v, status: v => v};
+  const lab = {q: v => `“${v}”`, kind: v => v, category: v => v, zone_id: v => (ZONES.find(z => String(z.id) === v) || {}).name, date_from: v => "from " + v, date_to: v => "to " + v, status: v => v, practice: () => "practice hidden"};
   F.$("#active").innerHTML = filtersActive().map(n => `<span class="pill">${F.esc(lab[n](form.elements[n].value))}</span>`).join("") +
     (filtersActive().length ? `<button class="btn ghost sm" id="resetbtn" type="button">${F.icon("rotate-ccw", 15)} Reset filters</button>` : "");
   const r = F.$("#resetbtn"); if (r) r.addEventListener("click", reset);
@@ -44,3 +44,10 @@ F.$("#nextp").addEventListener("click", () => { offset += LIMIT; load(); window.
   if (k === "lost" || k === "found") { form.elements.kind.value = k; F.$$("#kindseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.kind === k)); }
   load();
 })();
+
+Tour.register("browse", [
+  {target: "#q", title: "Search by keyword", body: "Try words like <em>black wallet</em>, a brand or a colour. Results update as you type."},
+  {target: "#kindseg", title: "Lost, found, or both", body: "Looking for your item? Switch to <strong>Found</strong>. Found something? Check <strong>Lost</strong> to see if its owner already posted."},
+  {target: ".toolbar-filters", title: "Narrow it down", body: "Filter by category, place, status and date. Active filters appear as chips you can reset in one click."},
+  {target: "#grid .icard", optional: true, title: "Open a report", body: "Click a card to see details, smart matches and, for found items, the claim form."},
+]);

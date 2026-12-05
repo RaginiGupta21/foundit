@@ -8,6 +8,10 @@ FoundIt is a full-stack data-science project: an interactive web app where peopl
 |---|---|
 | ![home](docs/screenshots/home.png) | ![matches](docs/screenshots/item_matches.png) |
 
+| Welcome dialog | Guided tour | In-app guide with demo mission |
+|---|---|---|
+| ![welcome](docs/screenshots/welcome.png) | ![tour](docs/screenshots/tour.png) | ![guide](docs/screenshots/guide.png) |
+
 | Report wizard with live preview | Analytics dashboard (dark theme) | Mobile |
 |---|---|---|
 | ![report](docs/screenshots/report_step4.png) | ![dashboard](docs/screenshots/dashboard_dark.png) | ![mobile](docs/screenshots/mobile_home.png) |
@@ -18,6 +22,8 @@ FoundIt is a full-stack data-science project: an interactive web app where peopl
 
 | Area | What you get |
 |---|---|
+| **Onboarding** | Welcome dialog, spotlight **guided tours** on every page (keyboard + screen-reader friendly, replay from the **?** button), in-app **User guide** with a tracked **2-minute demo mission**, contextual **?** help popovers, inline form errors and a "what happens next" screen |
+| **Practice mode** | Anyone can post *practice* reports (pre-filled samples available); they match only other practice/demo reports, so they never confuse a real pilot, and admins delete them in one click |
 | Design | Light and dark themes, responsive down to phones, vendored Inter font + Lucide icons (works offline), skeleton loading, empty states, reduced-motion support |
 | Accessibility | Keyboard navigable, skip link, ARIA labels, visible focus; **automated axe-core WCAG 2.x A/AA audit in light and dark themes on every main page** (part of the test suite) |
 | Reporting | 4-step lost/found wizard with live preview, drag-and-drop photo upload (auto-resized in the browser, EXIF/GPS stripped on the server), category tiles, colour swatches, places, dates |
@@ -60,14 +66,14 @@ uvicorn app.main:app --reload
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest tests --ignore=tests/e2e -q      # 60 unit + API tests (~3 s)
-playwright install chromium && python -m pytest tests/e2e -q   # 14 browser end-to-end tests (~1 min)
+python -m pytest tests --ignore=tests/e2e -q      # 63 unit + API tests (~3 s)
+playwright install chromium && python -m pytest tests/e2e -q   # 25 browser end-to-end tests (~1.5 min)
 ```
-The browser suite drives the real UI through the whole journey (report → smart match → claim → verify → approve → returned) with two separate browser sessions, and checks JavaScript errors, mobile layout (nothing may poke out of the viewport), theme switching, privacy rules and a WCAG accessibility audit (axe-core) in light and dark themes. Add `SCREENSHOT_DIR=docs/screenshots` to regenerate the screenshots above.
+The browser suite drives the real UI through the whole journey (report → smart match → claim → verify → approve → returned) with two separate browser sessions, and checks JavaScript errors, mobile layout (nothing may poke out of the viewport), theme switching, privacy rules a WCAG accessibility audit (axe-core) in light and dark themes (also with the welcome dialog and tour open), the guided tours (keyboard, focus trap, mobile) and the guide page. Add `SCREENSHOT_DIR=docs/screenshots` to regenerate the screenshots above.
 
 ## Demo mode
 
-`scripts/seed_demo_db.py` loads ~84 simulated reports (flagged `is_demo`) with a month of claims and returns so the dashboard is lively. It also writes `artifacts/demo_tokens.json` with owner keys so you can show the *owner view*. The dashboard shows a banner while demo data is present. **Before a real pilot:** `python scripts/clear_demo.py` (or Admin → "Delete demo data").
+`scripts/seed_demo_db.py` loads ~84 simulated reports (flagged `is_demo`; new users get a welcome dialog, a tour and a guided **2-minute demo** at `/guide.html#demo` that creates *practice* reports) with a month of claims and returns so the dashboard is lively. It also writes `artifacts/demo_tokens.json` with owner keys so you can show the *owner view*. The dashboard shows a banner while demo data is present. **Before a real pilot:** `python scripts/clear_demo.py` (or Admin → "Delete demo & practice data"). Practice reports are demo-flagged too, are matched only with other practice/demo reports, and can be hidden in Browse.
 
 ## How the matcher works
 
@@ -118,7 +124,7 @@ foundit/
 ├── scripts/           evaluate · seed_demo_db · clear_demo · pilot_report · sus_score · backup_db
 ├── notebooks/         01 EDA · 02 text · 03 image · 04 fusion & evaluation · 05 pilot analysis
 ├── tests/             unit + API tests · e2e/ (Playwright)
-└── docs/              architecture · dataset guide · pilot plan · privacy · consent · survey · deployment · demo script
+└── docs/              architecture · dataset guide · pilot plan · privacy · consent · survey · deployment · demo script · user guide
 ```
 Design rule: `app/matching/` has **no FastAPI imports**, and the web app and `scripts/evaluate.py` share one scoring pipeline — so evaluation numbers describe exactly what the product does.
 

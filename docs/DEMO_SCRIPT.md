@@ -1,6 +1,6 @@
 # 5-minute demo script (and interview talking points)
 
-**Setup:** `./run.sh` (demo data loaded). Tip: show the dark theme with the moon icon, and resize the window to show the mobile layout. Open `http://127.0.0.1:8000`. Have `artifacts/demo_tokens.json` ready for the owner view.
+**Setup:** `./run.sh` (demo data loaded). The first visit shows a welcome dialog; choose *Show me around* for the built-in tour, or open `/guide.html#demo` for the tracked 2-minute mission (it pre-fills sample reports, so you can demo the whole journey in one browser). Tip: show the dark theme with the moon icon, and resize the window to show the mobile layout. Open `http://127.0.0.1:8000`. Have `artifacts/demo_tokens.json` ready for the owner view.
 
 | Min | Show | Say |
 |---|---|---|

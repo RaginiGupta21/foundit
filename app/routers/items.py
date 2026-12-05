@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app import config
 from app.db.database import get_db
-from app.db.models import Flag, StatusEvent, Zone, Claim
+from app.db.models import Claim, Flag, Item, StatusEvent, Zone
 from app.deps import manage_token, rate_limit
 from app.errors import DomainError
 from app.schemas import FlagIn, ItemUpdate
@@ -20,7 +20,8 @@ router = APIRouter(prefix="/api", tags=["items"])
 @router.get("/meta")
 def meta(db: Session = Depends(get_db)):
     zones = db.scalars(select(Zone).order_by(Zone.name)).all()
-    return {"categories": config.CATEGORIES, "sensitive_categories": sorted(config.SENSITIVE_CATEGORIES),
+    demo_mode = db.query(Item).filter(Item.is_demo.is_(True)).first() is not None
+    return {"demo_mode": demo_mode, "categories": config.CATEGORIES, "sensitive_categories": sorted(config.SENSITIVE_CATEGORIES),
             "zones": [{"id": z.id, "name": z.name, "area_type": z.area_type, "x": z.x, "y": z.y} for z in zones],
             "weights": config.FUSION_WEIGHTS, "expiry_days": config.ITEM_EXPIRY_DAYS,
             "statuses": list(config.ALL_STATUSES), "max_upload_mb": config.MAX_UPLOAD_MB}
@@ -34,6 +35,7 @@ async def create_item(
     color: Optional[str] = Form(None), brand: Optional[str] = Form(None),
     reporter_name: Optional[str] = Form(None), reporter_contact: Optional[str] = Form(None),
     verification_question: Optional[str] = Form(None), verification_answer: Optional[str] = Form(None),
+    practice: bool = Form(False),                              # "practice report": never mixes with real reports
     website: Optional[str] = Form(None),                      # honeypot: real users leave it empty
     image: Optional[UploadFile] = File(None),
 ):
@@ -44,7 +46,7 @@ async def create_item(
         db, kind=kind, title=title, description=description, category=category, zone_id=zone_id,
         event_date=event_date, color=color, brand=brand, reporter_name=reporter_name,
         reporter_contact=reporter_contact, verification_question=verification_question,
-        verification_answer=verification_answer, image_bytes=raw or None)
+        verification_answer=verification_answer, image_bytes=raw or None, is_demo=practice)
     background.add_task(tasks.match_task, item.id)
     d = svc.to_dict(item, token)
     d.update({"manage_token": token, "image_ignored": ignored})
@@ -54,10 +56,10 @@ async def create_item(
 @router.get("/items")
 def list_items(db: Session = Depends(get_db), kind: Optional[str] = None, category: Optional[str] = None,
                zone_id: Optional[int] = None, status: str = "active", date_from: Optional[date] = None,
-               date_to: Optional[date] = None, q: Optional[str] = None,
+               date_to: Optional[date] = None, q: Optional[str] = None, practice: str = "all",
                limit: int = Query(24, ge=1, le=100), offset: int = Query(0, ge=0)):
     total, rows = svc.list_items(db, kind=kind, category=category, zone_id=zone_id, status=status,
-                                 date_from=date_from, date_to=date_to, q=q, limit=limit, offset=offset)
+                                 date_from=date_from, date_to=date_to, q=q, practice=practice, limit=limit, offset=offset)
     return {"total": total, "limit": limit, "offset": offset, "items": [svc.to_dict(r) for r in rows]}
 
 

@@ -159,7 +159,7 @@ def create_item(db, *, kind, title, description, category, zone_id, event_date: 
 
 # ---- list / search -------------------------------------------------------------
 def list_items(db, *, kind=None, category=None, zone_id=None, status="active",
-               date_from=None, date_to=None, q=None, limit=24, offset=0):
+               date_from=None, date_to=None, q=None, practice="all", limit=24, offset=0):
     conds = []
     if kind in ("lost", "found"):
         conds.append(Item.kind == kind)
@@ -171,6 +171,10 @@ def list_items(db, *, kind=None, category=None, zone_id=None, status="active",
         conds.append(Item.status.in_(config.ACTIVE_STATUSES))
     elif status and status != "all":
         conds.append(Item.status == status)
+    if practice == "hide":
+        conds.append(Item.is_demo.is_(False))
+    elif practice == "only":
+        conds.append(Item.is_demo.is_(True))
     if date_from:
         conds.append(Item.event_date >= date_from)
     if date_to:

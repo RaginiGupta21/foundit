@@ -42,7 +42,7 @@ function renderOwner() {
   const box = F.$("#ownerbox");
   if (!IT.is_owner) { box.innerHTML = ""; return; }
   const active = ACTIVE.includes(IT.status);
-  box.innerHTML = `<div class="card mt"><h3>${F.icon("key-round", 19)} This is your report</h3>
+  box.innerHTML = `<div class="card mt"><h3>${F.icon("key-round", 19)} This is your report ${F.help("h-owner", "You can see this because your <strong>manage key</strong> is saved in this browser. On another device, use <a href=\"/my.html\">My reports</a> to add the key. Your contact details and secret answer are never shown to others.")}</h3>
     <dl class="facts" style="border:0;padding:0;background:none;margin:10px 0">${IT.reporter_contact ? `<dt>${F.icon("phone", 16)}Your contact</dt><dd>${F.esc(IT.reporter_contact)} <span class="muted small">(private)</span></dd>` : ""}
       ${IT.verification_answer ? `<dt>${F.icon("fingerprint", 16)}Secret answer</dt><dd>${F.esc(IT.verification_answer)} <span class="muted small">(only you see this)</span></dd>` : ""}</dl>
     <div class="row">
@@ -99,7 +99,7 @@ async function renderClaimsForFinder() {
   F.$$("[data-d]", box).forEach(b => b.addEventListener("click", async () => {
     const id = b.closest(".claimrow").dataset.id;
     if (b.dataset.d === "approve" && !confirm("Approve this claim? Your hand-over contact will be shown to the claimant.")) return;
-    try { await F.api(`/api/claims/${id}/decide`, {method: "POST", json: {decision: b.dataset.d}, headers: F.authHeaders(ID)}); F.toast("Decision saved", "ok"); load(); }
+    try { await F.api(`/api/claims/${id}/decide`, {method: "POST", json: {decision: b.dataset.d}, headers: F.authHeaders(ID)}); F.toast("Decision saved", "ok"); if (b.dataset.d === "approve") F.mission.mark("approved"); load(); }
     catch (e) { F.toast(e.message, "err"); }
   }));
 }
@@ -114,7 +114,7 @@ function renderClaimForm() {
   const myLost = F.myItems().filter(i => i.kind === "lost"), pre = Number(F.qs.get("lost")) || "";
   box.innerHTML = `<div class="card mt" id="claimcard"><h3>${F.icon("hand-heart", 19)} Is this yours?</h3>
     <p class="muted small">The finder kept one detail private. Answer the question below. The finder will review your answer before sharing any contact details.</p>
-    <div class="notice info">${F.icon("fingerprint", 18)}<span><strong>${F.esc(IT.verification_question)}</strong></span></div>
+    <div class="notice info">${F.icon("fingerprint", 18)}<span><strong>${F.esc(IT.verification_question)}</strong> ${F.help("h-vq2", "The finder chose this question because only the real owner should know the answer. They will compare your answer with theirs before sharing any contact details.")}</span></div>
     <label for="c_ans">Your answer</label><input id="c_ans" maxlength="300">
     <label for="c_contact">How can the finder reach you?</label><input id="c_contact" maxlength="120" placeholder="Phone or email (shown only to the finder)">
     <label for="c_name">Your name <span class="opt">(optional)</span></label><input id="c_name" maxlength="60">
@@ -127,6 +127,7 @@ function renderClaimForm() {
       const c = await F.api("/api/claims", {method: "POST", json: {found_id: ID, answer: F.$("#c_ans").value, contact: F.$("#c_contact").value,
         name: F.$("#c_name").value || null, lost_id: lostId, lost_token: lostId ? F.tokenFor(lostId) : null}});
       F.saveClaim({id: c.id, token: c.claim_token, found_id: ID, title: IT.title});
+      F.mission.mark("claimed");
       location.href = `/claim.html?id=${c.id}`;
     } catch (e) { F.toast(e.message, "err"); btn.disabled = false; }
   });
@@ -138,7 +139,7 @@ async function renderMatches() {
   if (!ACTIVE.includes(IT.status)) { box.innerHTML = ""; return; }
   box.innerHTML = `<div class="mt-lg">${F.skeletonCards(0)}<div class="skel" style="height:150px"></div></div>`;
   let r; try { r = await F.api(`/api/items/${ID}/matches`); } catch { box.innerHTML = ""; return; }
-  const head = `<div class="section-head mt-lg"><div><span class="eyebrow">${F.icon("sparkles", 15)} Smart matches</span><h2>${IT.kind === "lost" ? "Found items that may be yours" : "Lost reports that may belong to this item"}</h2></div></div>`;
+  const head = `<div class="section-head mt-lg"><div><span class="eyebrow">${F.icon("sparkles", 15)} Smart matches ${F.help("h-match", "Each bar compares one signal (description, photo, category, place, date) from 0 to 100%. They are combined into the match score. <strong>It is a similarity score, not a probability</strong>, so always verify with the finder. <a href=\"/about.html\">How it works</a>")}</span><h2>${IT.kind === "lost" ? "Found items that may be yours" : "Lost reports that may belong to this item"}</h2></div></div>`;
   if (!r.matches.length) {
     box.innerHTML = head + F.empty("scan-search", "No likely matches yet", `New reports are checked automatically, so check back soon.${IT.kind === "lost" ? " You can also browse found items." : ""}`,
       IT.kind === "lost" ? `<a class="btn secondary sm" href="/browse.html?kind=found">Browse found items</a>` : ""); return;
@@ -160,9 +161,19 @@ async function renderMatches() {
           ${m.feedback ? `<div class="small muted">You rated: ${m.feedback === "good" ? "looks right" : "not a match"}</div>` : ""}</div></article>`;
     }).join("");
   F.animate(box);
+  if (IT.kind === "lost" && IT.is_owner) F.mission.mark("saw_match");
   F.$$("[data-fb]", box).forEach(b => b.addEventListener("click", async () => {
     try { await F.api(`/api/matches/${b.closest(".match").dataset.m}/feedback`, {method: "POST", json: {feedback: b.dataset.fb}, headers: F.authHeaders(ID)}); F.toast("Thanks. This helps improve matching.", "ok"); renderMatches(); }
     catch (e) { F.toast(e.message, "err"); }
   }));
 }
 load();
+
+Tour.register("item", [
+  {target: ".detail .media", title: "The report", body: "Photo (or a category icon), description, place and date. Details of ID cards and documents are hidden to protect the owner."},
+  {target: ".tracker", optional: true, title: "Status tracker", body: "Follow progress: <strong>Reported</strong>, <strong>Claim made</strong>, <strong>Verified match</strong>, <strong>Returned</strong>."},
+  {target: "#ownerbox", optional: true, title: "Your private controls", body: "Only you see this panel. Edit the report, close it, delete it, or mark it returned once handed over."},
+  {target: "#matchbox .match", optional: true, title: "A smart match", body: "The ring is the overall match score. The bars show each signal, and the chips explain why it matched. Use the thumbs to tell us if it looks right."},
+  {target: "#claimcard", optional: true, title: "Is this yours?", body: "Answer the finder's private question. They review your answer and decide before any contact details are shared."},
+  {target: "#claimsbox", optional: true, title: "Claims to review", body: "Compare each claimant's answer with your secret answer. Approve only when you are convinced."},
+]);

@@ -1,5 +1,10 @@
 F.nav("dashboard");
 const charts = {}; let DATA = null;
+Tour.register("dashboard", [
+  {target: "#kpis", title: "Key numbers", body: "How many items were reported, how many came home, and how quickly. Tap the <strong>?</strong> icons for definitions."},
+  {target: "label.switch", title: "Demo data switch", body: "Sample reports are included by default so the charts are not empty. Turn this off to see only real data."},
+  {target: ".charts", title: "Trends and hotspots", body: "See what gets lost, where, and how well matching works. Hover a chart for details."},
+]);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const hrs = h => h === null ? "-" : h >= 48 ? (h / 24).toFixed(1) + " d" : h.toFixed(0) + " h";
 function draw(id, cfg) {
@@ -9,7 +14,8 @@ function draw(id, cfg) {
   cfg.options.plugins = {legend: {position: "bottom", labels: {usePointStyle: true, boxWidth: 8, padding: 14}}, ...(cfg.options.plugins || {})};
   charts[id] = new Chart(F.$("#" + id), cfg);
 }
-function kpi(ic, v, l) { return `<div class="kpi"><div class="ico">${F.icon(ic, 20)}</div><b>${v}</b><span>${l}</span></div>`; }
+let hid = 0;
+function kpi(ic, v, l, tip) { return `<div class="kpi"><div class="ico">${F.icon(ic, 20)}</div><b>${v}</b><span>${l}${tip ? " " + F.help("kh" + (hid++), tip) : ""}</span></div>`; }
 
 function render() {
   if (!DATA) return;
@@ -44,9 +50,9 @@ async function load() {
   DATA = {s, ts, cats, spots, mq};
   F.$("#demobanner").classList.toggle("hidden", !(inc && s.demo_items > 0)); F.$("#demon").textContent = s.demo_items;
   F.$("#kpis").innerHTML = kpi("search", s.lost, "lost reports") + kpi("hand-heart", s.found, "found reports") +
-    kpi("trending-up", s.recovery_rate === null ? "-" : F.pct(s.recovery_rate), "lost items recovered") +
+    kpi("trending-up", s.recovery_rate === null ? "-" : F.pct(s.recovery_rate), "lost items recovered", "Lost reports that were matched or returned, divided by all lost reports.") +
     kpi("timer", hrs(s.median_hours_to_match), "median time to a verified match") + kpi("clock", hrs(s.median_hours_to_return), "median time to return") +
-    kpi("scan-search", s.hit_at_3_confirmed === null ? "-" : F.pct(s.hit_at_3_confirmed), `true item in top-3 suggestions (n=${s.confirmed_with_rank_n})`) +
+    kpi("scan-search", s.hit_at_3_confirmed === null ? "-" : F.pct(s.hit_at_3_confirmed), `true item in top-3 suggestions (n=${s.confirmed_with_rank_n})`, "For items that really came home, how often the right found item was among the top 3 suggestions. This is the real-world version of the Hit@3 metric.") +
     kpi("thumbs-up", s.match_feedback_good_pct === null ? "-" : F.pct(s.match_feedback_good_pct), `suggestions rated good (n=${s.match_feedback_n})`) +
     kpi("badge-check", s.claim_approval_rate === null ? "-" : F.pct(s.claim_approval_rate), `claims approved (${s.claims_rejected} rejected)`);
   render();

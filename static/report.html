@@ -8,6 +8,7 @@
         <button type="button" data-k="lost" aria-pressed="true"><i data-i="search" data-s="17"></i> I lost it</button>
         <button type="button" data-k="found" aria-pressed="false"><i data-i="hand-heart" data-s="17"></i> I found it</button>
       </div>
+      <div class="notice info hidden" id="samplenote"><i data-i="sparkles" data-s="18"></i><span><strong>Sample report.</strong> We filled this in for you so you can try the demo. Edit anything you like, then press Next.</span></div>
       <ol class="stepper" id="stepper" aria-label="Progress"><li>What</li><li>Photo</li><li>Where &amp; when</li><li>Contact</li></ol>
 
       <form id="f" class="card" autocomplete="off" novalidate>
@@ -54,7 +55,7 @@
           <h2 id="s4">Contact &amp; privacy</h2>
           <div id="foundfields" class="hidden">
             <div class="notice info"><i data-i="fingerprint" data-s="18"></i><span><strong>Verification.</strong> The question is public; <strong>the answer stays private</strong> and only you can see it.</span></div>
-            <label for="vq">Verification question</label><input id="vq" name="verification_question" maxlength="200" placeholder="e.g. What is on the phone's lock screen?">
+            <label for="vq">Verification question <span id="help-vq"></span></label><input id="vq" name="verification_question" maxlength="200" placeholder="e.g. What is on the phone's lock screen?">
             <label for="va">Correct answer</label><input id="va" name="verification_answer" maxlength="200" placeholder="e.g. a mountain lake">
             <label for="fc">Hand-over contact</label><input id="fc" name="reporter_contact" maxlength="120" placeholder="Phone or email, or ‘Hostel A warden desk’">
             <p class="hint">Shown <strong>only</strong> to an owner you approve.</p>
@@ -63,6 +64,7 @@
             <label for="lc">Contact <span class="opt">(optional)</span></label><input id="lc" name="reporter_contact" maxlength="120" placeholder="Phone or email - never shown publicly">
           </div>
           <label for="rn">Your name <span class="opt">(optional)</span></label><input id="rn" name="reporter_name" maxlength="60">
+          <label class="check" style="margin-top:14px"><input type="checkbox" id="practice" name="practice" value="true"><span><strong>This is a practice report</strong> <span class="muted">(just trying FoundIt). Practice reports never mix with real ones.</span></span></label>
           <label class="check"><input type="checkbox" id="consent"><span>I have read the <a href="/about.html#privacy" target="_blank" rel="noopener">privacy notice</a> and agree that my report is stored for <span id="exp">90</span> days (or until I delete it).</span></label>
         </section>
 
@@ -77,4 +79,4 @@
   </div>
   <div id="done" class="hidden narrow" style="margin:0 auto"></div>
 </div></main>
-<script src="/js/icons.js"></script><script src="/js/api.js"></script><script src="/js/report.js"></script></body></html>
+<script src="/js/icons.js"></script><script src="/js/api.js"></script><script src="/js/tour.js"></script><script src="/js/report.js"></script></body></html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="FoundIt ranks likely matches for lost and found items and explains every score. No accounts, privacy first."><meta name="theme-color" content="#4f46e5"><link rel="icon" href="/img/logo.svg" type="image/svg+xml"><link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/js/theme.js"></script><link rel="stylesheet" href="/css/style.css"><title>User guide - FoundIt</title></head><body>
+<main id="main"><div class="container">
+  <header class="guide-hero">
+    <span class="eyebrow"><i data-i="book-open" data-s="16"></i> User guide</span>
+    <h1>How to use FoundIt</h1>
+    <p>Whether you lost something, found something, or think a listing is yours, here is exactly what to do. It takes about a minute to get started.</p>
+    <div class="role-cards">
+      <a class="role-card" href="#lost"><div class="ico"><i data-i="search" data-s="22"></i></div><h3>I lost something</h3><span>Report it, then check your smart matches.</span></a>
+      <a class="role-card" href="#found"><div class="ico"><i data-i="hand-heart" data-s="22"></i></div><h3>I found something</h3><span>Describe it, keep one detail secret, find the owner.</span></a>
+      <a class="role-card" href="#claim"><div class="ico"><i data-i="badge-check" data-s="22"></i></div><h3>I think it is mine</h3><span>Answer the finder's question and get it back.</span></a>
+    </div>
+  </header>
+  <nav class="toc" aria-label="On this page"><a href="#demo">Demo</a><a href="#lost">Lost</a><a href="#found">Found</a><a href="#claim">Claim</a><a href="#scores">Scores</a><a href="#safety">Safety</a><a href="#faq">FAQ</a></nav>
+
+  <section class="section" id="demo" aria-labelledby="demo-h">
+    <div class="card mission">
+      <div class="mission-head">
+        <div class="row"><div class="grow"><span class="eyebrow"><i data-i="sparkles" data-s="16"></i> Guided demo</span><h2 id="demo-h" style="margin:0">Try FoundIt in 2 minutes</h2></div>
+          <button class="linkbtn" type="button" id="resetm">Reset progress</button></div>
+        <p class="muted" style="margin:6px 0 0">Do these six tasks with sample data. This one browser plays both the owner and the finder, and everything you post is marked <strong>practice</strong>, so it never mixes with real reports.</p>
+        <div class="progress" role="progressbar" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="pbar"><i style="width:0"></i></div>
+        <p class="small muted" style="margin:8px 0 0" id="ptext">0 of 6 done</p>
+      </div>
+      <ol class="tasks" id="tasks"></ol>
+    </div>
+  </section>
+
+  <section class="path" id="lost" aria-labelledby="lost-h">
+    <div><span class="eyebrow"><i data-i="search" data-s="16"></i> If you lost something</span><h2 id="lost-h">Report it and let matching do the searching</h2>
+      <ol class="steps-list">
+        <li><span><strong>Tap “I lost something”.</strong> Pick a category, add a short title and a photo if you have one. A picture of the same model works too.</span></li>
+        <li><span><strong>Say where and when.</strong> Choose the nearest place and a rough date. It does not have to be exact.</span></li>
+        <li><span><strong>Save your manage key.</strong> You see it once, and it is saved in this browser. It lets you edit or delete your report later.</span></li>
+        <li><span><strong>Check your smart matches.</strong> Open <a href="/my.html">My reports</a> any time. If one looks like yours, tap <em>This is mine</em>.</span></li>
+      </ol>
+      <div class="row mt"><a class="btn" href="/report.html?kind=lost">Report a lost item</a><a class="btn ghost" href="/browse.html?kind=found">Browse found items</a></div></div>
+    <div class="path-img"><img src="/img/guide/report.webp" width="900" height="600" loading="lazy" alt="The report form with category tiles, colour swatches and a live preview card"></div>
+  </section>
+
+  <section class="path flip" id="found" aria-labelledby="found-h">
+    <div><span class="eyebrow"><i data-i="hand-heart" data-s="16"></i> If you found something</span><h2 id="found-h">Help it get home, safely</h2>
+      <ol class="steps-list">
+        <li><span><strong>Tap “I found something”.</strong> Describe it, but keep one detail <em>out</em> of the public text, like the lock-screen picture or a sticker.</span></li>
+        <li><span><strong>Add a verification question.</strong> Write the question and the correct answer. Owners see the question; only you see the answer.</span></li>
+        <li><span><strong>Give a hand-over contact.</strong> A phone, an email or “Hostel A warden desk”. It is shown only to an owner you approve.</span></li>
+        <li><span><strong>Review claims.</strong> Compare each answer with yours. <strong>You decide.</strong> Approve only when convinced, meet in public, then mark it returned.</span></li>
+      </ol>
+      <div class="row mt"><a class="btn" href="/report.html?kind=found">Report a found item</a></div></div>
+    <div class="path-img"><img src="/img/guide/claims.webp" width="900" height="600" loading="lazy" alt="The finder's view of a claim with the claimant's answer next to the secret answer"></div>
+  </section>
+
+  <section class="path" id="claim" aria-labelledby="claim-h">
+    <div><span class="eyebrow"><i data-i="badge-check" data-s="16"></i> If you think it is yours</span><h2 id="claim-h">Claim an item the right way</h2>
+      <ol class="steps-list">
+        <li><span><strong>Find the item.</strong> Use your smart matches or <a href="/browse.html?kind=found">Browse</a>. Open a found item that looks like yours.</span></li>
+        <li><span><strong>Tap “This is mine”.</strong> Answer the finder's private question and leave a way to reach you. It is shown only to the finder.</span></li>
+        <li><span><strong>Wait for the finder.</strong> Your claim page updates when they decide. You can follow it from <a href="/my.html">My reports</a>.</span></li>
+        <li><span><strong>Meet safely.</strong> Once approved you see their contact. Meet in a public place, then tap <em>I got my item back</em>.</span></li>
+      </ol></div>
+    <div class="path-img"><img src="/img/guide/approved.webp" width="900" height="600" loading="lazy" alt="An approved claim showing the finder's hand-over contact and a button to confirm the item was returned"></div>
+  </section>
+
+  <section class="section" id="scores" aria-labelledby="scores-h">
+    <div class="section-head"><div><span class="eyebrow"><i data-i="scan-search" data-s="16"></i> Understanding scores</span><h2 id="scores-h">What does a match score mean?</h2></div></div>
+    <div class="card"><div class="scorekey">
+      <div id="ring-demo" aria-hidden="true"></div>
+      <div>
+        <p>The ring is the <strong>overall match score</strong>. It combines five signals, each from 0 to 100%:</p>
+        <ul class="steps-list" style="gap:8px">
+          <li><span><strong>Description (<span id="g_text">35</span>%).</strong> Do the words describe the same thing? Typos and synonyms are handled.</span></li>
+          <li><span><strong>Photo (<span id="g_image">25</span>%).</strong> Colour, shape and texture of the object. Skipped if either report has no photo.</span></li>
+          <li><span><strong>Category (<span id="g_category">15</span>%).</strong> Same kind of item?</span></li>
+          <li><span><strong>Place (<span id="g_location">15</span>%).</strong> How close are the two locations?</span></li>
+          <li><span><strong>Date (<span id="g_date">10</span>%).</strong> Found on or after the day it was lost, and the sooner the better.</span></li>
+        </ul>
+        <div class="row mt"><span class="badge c-high">High: 70%+</span><span class="badge c-medium">Medium: 50-69%</span><span class="badge c-low">Low: under 50%</span></div>
+        <div class="notice info"><i data-i="info" data-s="18"></i><span>A score is a <strong>similarity score, not a probability</strong>. Two black phones can both score high, which is why the finder's secret question matters. <a href="/about.html">Learn more</a></span></div>
+      </div></div></div>
+  </section>
+
+  <section class="section" id="safety" aria-labelledby="safety-h">
+    <div class="section-head"><div><span class="eyebrow"><i data-i="shield-check" data-s="16"></i> Stay safe</span><h2 id="safety-h">Safe hand-overs</h2></div></div>
+    <div class="dosdonts">
+      <div class="dd do"><h3>Do</h3><ul>
+        <li><i data-i="circle-check" data-s="17"></i> Meet in a public place or at a security desk.</li>
+        <li><i data-i="circle-check" data-s="17"></i> Bring a friend if you can.</li>
+        <li><i data-i="circle-check" data-s="17"></i> Check the secret detail before handing an item over.</li>
+        <li><i data-i="circle-check" data-s="17"></i> Keep your manage key private, like a password.</li>
+        <li><i data-i="circle-check" data-s="17"></i> Mark the item returned when done.</li></ul></div>
+      <div class="dd dont"><h3>Don't</h3><ul>
+        <li><i data-i="circle-x" data-s="17"></i> Share OTPs, passwords or bank details.</li>
+        <li><i data-i="circle-x" data-s="17"></i> Pay money to get an item back.</li>
+        <li><i data-i="circle-x" data-s="17"></i> Post ID numbers or photos of ID cards.</li>
+        <li><i data-i="circle-x" data-s="17"></i> Hand over an item without checking the answer.</li>
+        <li><i data-i="circle-x" data-s="17"></i> Share your manage key with anyone.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section faq" id="faq" aria-labelledby="faq-h">
+    <div class="section-head"><div><span class="eyebrow"><i data-i="circle-help" data-s="16"></i> FAQ</span><h2 id="faq-h">Questions people ask</h2></div></div>
+    <details><summary>Do I need an account?</summary><p>No. When you submit a report you get a private <strong>manage key</strong>, saved in your browser. It is all you need to edit, close or delete that report.</p></details>
+    <details><summary>I lost my manage key. What now?</summary><p>If you are still using the same browser, open <a href="/my.html">My reports</a>; it is saved there. If you cleared your browser data and did not copy the key, it cannot be recovered. Close or let the old report expire, and post a new one.</p></details>
+    <details><summary>Is my phone number public?</summary><p>No. Contact details are never shown publicly. A finder's contact is revealed only to an owner the finder approved, and a claimant's contact is shown only to the finder.</p></details>
+    <details><summary>Why can't I upload a photo of my ID card?</summary><p>To protect your privacy, photos of ID cards and documents are never stored, and their details are hidden from public view. Matching uses your description only.</p></details>
+    <details><summary>Do I need a photo?</summary><p>No, but photos help. Without one, the photo signal is skipped and the other signals are rescaled, so your report is not penalised. A photo of the same model also works.</p></details>
+    <details><summary>Nobody has matched my lost item. Is something wrong?</summary><p>Not necessarily. A match needs a found report to exist. New reports are checked automatically, so check back from <a href="/my.html">My reports</a>. Adding a clearer photo, colour or brand can help.</p></details>
+    <details><summary>What is a practice report?</summary><p>A report marked <strong>practice</strong> is for trying FoundIt. Practice reports only match other practice and demo reports, so they never confuse real users. Admins can delete them in one click.</p></details>
+    <details><summary>How long do reports stay up?</summary><p>Reports expire automatically after <span id="exp">90</span> days. You can delete yours at any time from the report page.</p></details>
+    <details><summary>The finder rejected my claim. Why?</summary><p>The finder could not verify your answer. Double-check the details, or look for another found item. They decide using the secret detail, not the match score.</p></details>
+    <details><summary>Who can see what I post?</summary><p>The title, description, photo, place and date are public. Contact details, your name, secret answers and claim answers are private. Details of ID cards and documents are hidden entirely.</p></details>
+  </section>
+
+  <section class="section"><div class="cta-band">
+    <div><h2>Ready to give it a try?</h2><p>It takes about a minute, and you do not need an account.</p></div>
+    <div class="row"><a class="btn lg" href="/report.html?kind=lost">Report a lost item</a><a class="btn lg secondary" href="/report.html?kind=found">Report a found item</a></div>
+  </div></section>
+</div></main>
+<script src="/js/icons.js"></script><script src="/js/api.js"></script><script src="/js/tour.js"></script><script src="/js/guide.js"></script></body></html>

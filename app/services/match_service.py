@@ -55,7 +55,7 @@ def compute_matches_for_item(db, item_id: int) -> int:
     if not item or item.status not in config.ACTIVE_STATUSES:
         return 0
     opposite = "found" if item.kind == "lost" else "lost"
-    cands = db.scalars(select(Item).where(Item.kind == opposite, Item.id != item.id,
+    cands = db.scalars(select(Item).where(Item.kind == opposite, Item.id != item.id, Item.is_demo == item.is_demo,
                                           Item.status.in_(config.ACTIVE_STATUSES))).all()
     if not cands:
         return 0
@@ -95,31 +95,33 @@ def _refresh_ranks(db, lost_ids):
 
 
 def recompute_all(db) -> int:
-    """Rebuild every match from scratch (admin tool / after changing weights)."""
+    """Rebuild every match from scratch (admin tool / after changing weights).
+    Real reports and practice/demo reports are matched in separate pools."""
     db.query(Match).delete()
     db.commit()
-    lost = db.scalars(select(Item).where(Item.kind == "lost", Item.status.in_(config.ACTIVE_STATUSES))).all()
-    found = db.scalars(select(Item).where(Item.kind == "found", Item.status.in_(config.ACTIVE_STATUSES))).all()
-    if not lost or not found:
-        return 0
     corpus = db.scalars(select(Item)).all()
     zones = {z.id: z for z in db.scalars(select(Zone)).all()}
-    lr, fr, sig, total = _score(lost, found, corpus, zones)
     n = 0
-    for i in range(len(lr)):
-        order = np.argsort(-total[i])[:config.MAX_MATCHES_PER_ITEM]
-        for j in order:
-            if total[i, j] < config.MIN_STORE_SCORE:
-                continue
-            p = _pair_payload(i, int(j), lr, fr, sig, total)
-            s = p["signals"]
-            db.add(Match(lost_id=lr[i].id, found_id=fr[int(j)].id, score_total=p["total"],
-                         score_text=s["text"], score_image=s["image"], score_category=s["category"],
-                         score_date=s["date"], score_location=s["location"],
-                         details=json.dumps({k: p[k] for k in ("reasons", "weights_used", "distance_m", "days", "image_parts")})))
-            n += 1
-    db.flush()
-    _refresh_ranks(db, {r.id for r in lr})
+    for pool in (False, True):
+        lost = db.scalars(select(Item).where(Item.kind == "lost", Item.is_demo == pool, Item.status.in_(config.ACTIVE_STATUSES))).all()
+        found = db.scalars(select(Item).where(Item.kind == "found", Item.is_demo == pool, Item.status.in_(config.ACTIVE_STATUSES))).all()
+        if not lost or not found:
+            continue
+        lr, fr, sig, total = _score(lost, found, corpus, zones)
+        for i in range(len(lr)):
+            order = np.argsort(-total[i])[:config.MAX_MATCHES_PER_ITEM]
+            for j in order:
+                if total[i, j] < config.MIN_STORE_SCORE:
+                    continue
+                p = _pair_payload(i, int(j), lr, fr, sig, total)
+                s = p["signals"]
+                db.add(Match(lost_id=lr[i].id, found_id=fr[int(j)].id, score_total=p["total"],
+                             score_text=s["text"], score_image=s["image"], score_category=s["category"],
+                             score_date=s["date"], score_location=s["location"],
+                             details=json.dumps({k: p[k] for k in ("reasons", "weights_used", "distance_m", "days", "image_parts")})))
+                n += 1
+        db.flush()
+        _refresh_ranks(db, {r.id for r in lr})
     db.commit()
     return n
 
