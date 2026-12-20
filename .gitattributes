@@ -1,0 +1,7 @@
+* text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+*.ipynb linguist-documentation
+static/js/vendor/* linguist-vendored
+static/fonts/* linguist-vendored
+static/js/icons.js linguist-generated
