@@ -6,7 +6,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688)
-![Tests](https://img.shields.io/badge/tests-63%20backend%20%2B%2025%20browser-brightgreen)
+![Tests](https://img.shields.io/badge/tests-65%20backend%20%2B%2025%20browser-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 | Home | Smart matches |
@@ -27,11 +27,12 @@
 8. [Tech stack](#tech-stack)
 9. [Running the tests](#running-the-tests)
 10. [Configuration](#configuration)
-11. [Documentation](#documentation)
-12. [Privacy and safety](#privacy-and-safety)
-13. [Limitations](#limitations)
-14. [Roadmap](#roadmap)
-15. [Credits and licence](#credits-and-licence)
+11. [Deployment](#deployment)
+12. [Documentation](#documentation)
+13. [Privacy and safety](#privacy-and-safety)
+14. [Limitations](#limitations)
+15. [Roadmap](#roadmap)
+16. [Credits and licence](#credits-and-licence)
 
 ---
 
@@ -213,7 +214,7 @@ Everything is free and runs on a CPU. No paid APIs, no deep learning.
 ```bash
 pip install -r requirements-dev.txt
 
-python -m pytest tests --ignore=tests/e2e -q      # 63 backend tests, about 5 seconds
+python -m pytest tests --ignore=tests/e2e -q      # 65 backend tests, about 8 seconds
 
 playwright install chromium                       # one-time browser download
 python -m pytest tests/e2e -q                     # 25 browser tests, about 1.5 minutes
@@ -241,6 +242,19 @@ Matching constants (decay distances, thresholds, categories) are in `app/config.
 
 ---
 
+## Deployment
+
+| Goal | Option | Data kept? |
+|---|---|---|
+| Public demo link for your portfolio | **Render free plan** using the included `render.yaml` (about 10 minutes) | No, resets and re-seeds the demo |
+| Real community pilot | **Campus PC + Cloudflare Tunnel** (free HTTPS) | Yes |
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/RaginiGupta21/foundit)
+
+*(The button works once the repository is public. For a private repo use Render → New → Blueprint.)* Step-by-step instructions, troubleshooting and a launch checklist are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+---
+
 ## Documentation
 
 | Document | What it covers |
@@ -250,7 +264,7 @@ Matching constants (decay distances, thresholds, categories) are in `app/config.
 | [`docs/EVALUATION_RESULTS.md`](docs/EVALUATION_RESULTS.md) | Full evaluation: ablation, tuning, error analysis, figures |
 | [`docs/DATASET_GUIDE.md`](docs/DATASET_GUIDE.md) | How to collect a real ground-truth dataset |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture, database schema, status flow, API table |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Running it on a campus PC or the cloud, backups, hardening |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Render demo and campus-PC pilot setup, backups, launch checklist, troubleshooting |
 | [`docs/PRIVACY_POLICY.md`](docs/PRIVACY_POLICY.md), [`docs/CONSENT_FORM.md`](docs/CONSENT_FORM.md) | Templates for your pilot |
 | [`docs/SURVEY.md`](docs/SURVEY.md) | Usability survey (SUS) and interview guide |
 | [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) | A 5-minute demo and likely questions |
