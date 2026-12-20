@@ -1,0 +1,20 @@
+# Render "Blueprint": one-click deploy of a public DEMO of FoundIt on the free plan.
+# Free web services have an EPHEMERAL disk and sleep after ~15 min of inactivity, so the database resets on every
+# restart and the start command re-seeds the demo data. For a real pilot use a persistent host (see docs/DEPLOYMENT.md).
+services:
+  - type: web
+    name: foundit
+    runtime: python
+    plan: free
+    region: singapore            # pick the region closest to your users: oregon, frankfurt, singapore, ohio...
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/seed_demo_db.py --if-empty && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    autoDeploy: true             # redeploy automatically on every push to the default branch
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: FOUNDIT_ADMIN_PASSWORD
+        generateValue: true      # random password; read it in the Render dashboard -> Environment
+      - key: FOUNDIT_TRUST_PROXY
+        value: "1"               # Render sits behind a proxy: use the real client IP for rate limiting
