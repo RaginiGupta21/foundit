@@ -1,5 +1,6 @@
 """FoundIt - Smart Community Lost-and-Found Network (FastAPI entry point)."""
 import asyncio
+import mimetypes
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -30,6 +31,12 @@ async def lifespan(_app: FastAPI):
     yield
     task.cancel()
 
+
+# Register the file types we serve explicitly. Windows only knows what its registry lists (no .woff2/.webp, and a
+# broken .js entry can make browsers refuse scripts under X-Content-Type-Options: nosniff), so never rely on the OS.
+for _ext, _type in {".woff2": "font/woff2", ".webp": "image/webp", ".svg": "image/svg+xml", ".js": "text/javascript",
+                    ".css": "text/css", ".json": "application/json", ".html": "text/html", ".png": "image/png"}.items():
+    mimetypes.add_type(_type, _ext)
 
 app = FastAPI(title="FoundIt", version="1.0.0", lifespan=lifespan,
               description="Smart Community Lost-and-Found Network - multimodal matching with explainable scores.")
