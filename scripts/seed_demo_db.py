@@ -2,6 +2,7 @@
 
     python scripts/seed_demo_db.py            # adds demo data
     python scripts/seed_demo_db.py --reset    # wipes the database first
+    python scripts/seed_demo_db.py --if-empty # seeds only when there are no reports (used by the cloud start command)
 Remove it before a real pilot:  python scripts/clear_demo.py
 """
 import argparse
@@ -32,12 +33,19 @@ QA = {"Phone": ("What is on the lock screen?", "mountain"), "Wallet": ("What car
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reset", action="store_true")
+    ap.add_argument("--if-empty", action="store_true", help="do nothing when the database already has reports (safe to run on every start)")
     ap.add_argument("--data", default=str(ROOT / "data/ground_truth/synthetic/items.csv"))
     ap.add_argument("--matched", type=int, default=30)
     a = ap.parse_args()
     if a.reset:
         Base.metadata.drop_all(engine)
     init_db()
+    if a.if_empty:
+        from app.db.models import Item
+        with SessionLocal() as probe:
+            if probe.query(Item).first() is not None:
+                print("Database already has reports - skipping demo seed.")
+                return
     rng = np.random.default_rng(7)
     df = pd.read_csv(a.data, dtype={"object_id": str}).fillna("")
     base = pd.to_datetime(df.event_date).max().date()
