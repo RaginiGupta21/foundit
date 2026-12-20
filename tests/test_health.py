@@ -35,3 +35,16 @@ def test_no_inline_scripts_or_handlers_so_csp_can_stay_strict():
         t = f.read_text(encoding="utf-8")
         assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>\s*\S", t), f"inline script in {f.name}"
         assert not re.search(r"\son(click|change|submit|load|error)=", t), f"inline handler in {f.name}"
+
+
+def test_mime_types_do_not_depend_on_the_operating_system():
+    """On Windows, Python only knows registry types (no .woff2/.webp). The app must register them itself."""
+    import subprocess, sys
+    code = (
+        "import mimetypes; mimetypes.knownfiles = []; mimetypes.init()\n"          # simulate a machine without a mime database
+        "import app.main\n"
+        "want = {'.woff2': 'font/woff2', '.webp': 'image/webp', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'}\n"
+        "bad = {e: mimetypes.guess_type('x' + e)[0] for e, t in want.items() if mimetypes.guess_type('x' + e)[0] != t}\n"
+        "assert not bad, bad\n")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=".")
+    assert r.returncode == 0, r.stderr[-400:]
